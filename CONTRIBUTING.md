@@ -36,12 +36,13 @@ job-application-tracker/
 │   ├── extractor.js         Reads the job from a page (LinkedIn, Indeed, JSON-LD, title)
 │   ├── ads.js               Sponsored cards (no tracking, no ad network)
 │   ├── ads.json             The list of sponsored cards
+│   ├── reviews.js           User reviews and GitHub star count in the dashboard (GETs only, no user data sent)
 │   └── premium.js           Premium plan (Dodo Payments license keys), development only
 ├── popup/                   The popup window (html, css, js)
 ├── dashboard/               The full-page dashboard (html, css, js)
 ├── tools/                   Helpers for developers (NOT part of the extension)
 │   ├── make-icons.html/.js  Draws the icons and downloads them as PNG
-│   ├── test-core.html/.js   Tests for core.js, i18n.js, premium.js and ads.js
+│   ├── test-core.html/.js   Tests for core.js, i18n.js, premium.js, ads.js and reviews.js
 │   ├── test-extractor.html/.js  Tests for extractor.js
 │   ├── check-locales.js     Checks all translations (node tools/check-locales.js)
 │   └── check-ads.js         Checks shared/ads.json (node tools/check-ads.js)

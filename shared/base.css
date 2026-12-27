@@ -23,8 +23,8 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
 
   /* Status colors: background and text for each status. */
-  --status-saved-bg: #f1f5f9;
-  --status-saved-fg: #475569;
+  --status-saved-bg: #ccfbf1;  /* teal */
+  --status-saved-fg: #0f766e;
   --status-applied-bg: #dbeafe;
   --status-applied-fg: #1d4ed8;
   --status-interview-bg: #ede9fe;
@@ -53,8 +53,8 @@
     --focus: #818cf8;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
 
-    --status-saved-bg: rgba(148, 163, 184, 0.16);
-    --status-saved-fg: #cbd5e1;
+    --status-saved-bg: rgba(20, 184, 166, 0.18);  /* teal */
+    --status-saved-fg: #5eead4;
     --status-applied-bg: rgba(59, 130, 246, 0.18);
     --status-applied-fg: #93c5fd;
     --status-interview-bg: rgba(139, 92, 246, 0.2);
@@ -169,7 +169,7 @@ textarea::placeholder {
 
 textarea {
   min-height: 64px;
-  resize: vertical;
+  resize: none;
 }
 
 /* dir="auto": Arabic text starts on the right, English text on the left. */

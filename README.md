@@ -1,10 +1,12 @@
 **English** | [العربية](README.ar.md)
 
 <p align="center">
-  <img src="icons/icon128.png" width="110" height="110" alt="Job Application Tracker">
+  <img src="icons/icon128.png" width="110" height="110" alt="JOPify">
 </p>
 
-<h1 align="center">Job Application Tracker</h1>
+<h1 align="center">JOPify</h1>
+
+<p align="center"><b>Job Application Tracker</b> for Chrome</p>
 
 <h3 align="center">Stop losing track of your job applications.</h3>
 
@@ -24,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/store/1-dashboard.png" width="860" alt="Job Application Tracker dashboard">
+  <img src="docs/store/1-dashboard.png" width="860" alt="JOPify dashboard">
 </p>
 
 ---
@@ -33,7 +35,7 @@
 
 You apply to 20, 50, 100 jobs. Links are lost in tabs, statuses live in your head, and you forget who you should follow up with.
 
-**Job Application Tracker keeps it all in one place, automatically.**
+**JOPify keeps it all in one place, automatically.**
 
 ## ⚡ How it works
 
@@ -88,6 +90,7 @@ If a site can't be read, you can still save the job and fill in the details your
 - Your jobs are saved **only on your computer**. Never on a server, never shared.
 - **No account**, no sign-up, no tracking.
 - The extension reads a page **only when you click its icon**.
+- The dashboard shows public user reviews from [omardiab.vercel.app](https://omardiab.vercel.app) and the project's GitHub star count. It only downloads them: **nothing about you or your jobs is sent**.
 
 [Read the privacy policy](PRIVACY.md)
 
@@ -96,7 +99,7 @@ If a site can't be read, you can still save the job and fill in the details your
 <details>
 <summary><b>Is it free?</b></summary>
 
-Yes. Job Application Tracker is free. It shows one small card marked "Sponsored" inside the extension — never on the websites you visit.
+Yes. JOPify is free. It shows one small card marked "Sponsored" inside the extension — never on the websites you visit.
 </details>
 
 <details>

@@ -1,15 +1,11 @@
 {
   "extName": {
-    "message": "求职申请追踪器",
+    "message": "JOPify – 求职申请追踪器",
     "description": "Extension name, shown in Chrome and the Chrome Web Store. Max 75 characters."
   },
   "extDescription": {
     "message": "一键保存 LinkedIn、Indeed 和其他网站上的职位，在一个地方跟踪每份申请的状态。",
     "description": "Extension description for the Chrome Web Store. MUST be under 132 characters."
-  },
-  "popupBrand": {
-    "message": "求职追踪",
-    "description": "Short app name in the popup header."
   },
   "openDashboard": {
     "message": "控制面板 ↗",
@@ -125,20 +121,6 @@
     "message": "此职位已不存在，可能已在其他标签页中删除。",
     "description": "Error when the job being edited was deleted meanwhile."
   },
-  "jobCountOne": {
-    "message": "1 个职位",
-    "description": "Total number of saved jobs, when there is exactly 1.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "1" }
-    }
-  },
-  "jobCountOther": {
-    "message": "$COUNT$ 个职位",
-    "description": "Total number of saved jobs (0, 2, 3, ...).",
-    "placeholders": {
-      "count": { "content": "$1", "example": "12" }
-    }
-  },
   "addJob": {
     "message": "+ 添加职位",
     "description": "Dashboard button to add a job by hand."
@@ -250,10 +232,6 @@
       "days": { "content": "$2", "example": "7" }
     }
   },
-  "showThem": {
-    "message": "查看",
-    "description": "Banner button that shows only the jobs that need a follow-up."
-  },
   "followUpBadge": {
     "message": "⏰ 可以跟进了",
     "description": "Small label on a job applied 7+ days ago."
@@ -279,6 +257,17 @@
     "placeholders": {
       "title": { "content": "$1", "example": "Frontend Developer" }
     }
+  },
+  "viewJobLabel": {
+    "message": "查看 $TITLE$",
+    "description": "Accessible label of a row's View button (eye icon). Opens all the details of the job.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Frontend Developer" }
+    }
+  },
+  "view": {
+    "message": "查看",
+    "description": "Tooltip of the eye button that shows all the details of a job."
   },
   "editJobLabel": {
     "message": "编辑 $TITLE$",
@@ -308,6 +297,22 @@
     "placeholders": {
       "title": { "content": "$1", "example": "Frontend Developer" }
     }
+  },
+  "confirmDeleteText": {
+    "message": "此操作无法撤销。",
+    "description": "Text under the \"Delete ...?\" question in the confirmation dialog."
+  },
+  "confirmDeleteYes": {
+    "message": "是，删除",
+    "description": "Red button in the confirmation dialog that deletes the job."
+  },
+  "doneSaved": {
+    "message": "已保存",
+    "description": "Short animated message after a job is saved (added or edited)."
+  },
+  "doneDeleted": {
+    "message": "已删除",
+    "description": "Short animated message after a job is deleted."
   },
   "emptyNoJobsTitle": {
     "message": "还没有保存任何职位",
@@ -417,6 +422,68 @@
     "message": "选择方案",
     "description": "Heading above the list of plans."
   },
+  "planChooseTitle": {
+    "message": "选择你的方案",
+    "description": "Title of the plans window."
+  },
+  "planFree": {
+    "message": "免费版",
+    "description": "Name of the free plan."
+  },
+  "planPro": {
+    "message": "Pro",
+    "description": "Name of the middle paid plan. Usually kept as \"Pro\"."
+  },
+  "planMax": {
+    "message": "Max",
+    "description": "Name of the biggest paid plan. Usually kept as \"Max\"."
+  },
+  "planMostPopular": {
+    "message": "最受欢迎",
+    "description": "Small badge on top of the suggested plan."
+  },
+  "planCurrent": {
+    "message": "当前方案",
+    "description": "Disabled button on the plan the user already has."
+  },
+  "planComingSoon": {
+    "message": "即将推出",
+    "description": "Disabled button on a plan that cannot be bought yet."
+  },
+  "planSavePercent": {
+    "message": "省 $PERCENT$%",
+    "description": "Badge next to \"Yearly\": how much cheaper it is than paying monthly. $PERCENT$ is a number, like 17.",
+    "placeholders": {
+      "percent": { "content": "$1", "example": "17" }
+    }
+  },
+  "periodMonthShort": {
+    "message": "/ 月",
+    "description": "Shown after a big price, like \"$4.99 / month\"."
+  },
+  "periodYearShort": {
+    "message": "/ 年",
+    "description": "Shown after a big price, like \"$49.99 / year\"."
+  },
+  "planForever": {
+    "message": "永久免费",
+    "description": "Shown after the price of the free plan (\"$0 forever\")."
+  },
+  "planEverythingInFree": {
+    "message": "包含免费版全部功能",
+    "description": "First line of the Pro plan features."
+  },
+  "planEverythingInPro": {
+    "message": "包含 Pro 全部功能",
+    "description": "First line of the Max plan features."
+  },
+  "planGet": {
+    "message": "获取 $PLAN$",
+    "description": "Button that opens the checkout for a plan. $PLAN$ is the plan name, like \"Pro\".",
+    "placeholders": {
+      "plan": { "content": "$1", "example": "Pro" }
+    }
+  },
   "planMonthly": {
     "message": "按月",
     "description": "Name of a plan paid every month."
@@ -465,10 +532,6 @@
     "placeholders": {
       "price": { "content": "$1", "example": "$4.99" }
     }
-  },
-  "choosePlan": {
-    "message": "选择",
-    "description": "Button to buy a plan."
   },
   "choosePlanLabel": {
     "message": "选择 $PLAN$ 方案",
@@ -571,5 +634,72 @@
   "starCta": {
     "message": "★ 在 GitHub 上加星",
     "description": "Button of the GitHub star card. Keep \"GitHub\" and the ★."
+  },
+  "reviewsTitle": {
+    "message": "用户评价",
+    "description": "Title of the reviews section in the dashboard."
+  },
+  "reviewsAdd": {
+    "message": "发表你的看法",
+    "description": "Link that opens the review form on the developer's website in a new tab."
+  },
+  "reviewsSeeOriginal": {
+    "message": "查看原文",
+    "description": "Small button under a translated review. Shows the text the person really wrote."
+  },
+  "reviewsSeeTranslation": {
+    "message": "查看翻译",
+    "description": "Small button under a review that shows its original text. Goes back to the translation."
+  },
+  "reviewsCountOne": {
+    "message": "1 条评价",
+    "description": "Number of reviews, when there is exactly 1.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reviewsCountOther": {
+    "message": "$COUNT$ 条评价",
+    "description": "Number of reviews (2, 3, ...).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reviewsOutOf5": {
+    "message": "$RATING$ 分（满分 5 分）",
+    "description": "Read by screen readers instead of the star characters. $RATING$ is a number like 4.5.",
+    "placeholders": {
+      "rating": { "content": "$1", "example": "4.5" }
+    }
+  },
+  "reviewsPrev": {
+    "message": "上一页评价",
+    "description": "Button that shows the previous page of reviews (it shows only ‹). Read by screen readers and shown on hover."
+  },
+  "reviewsNext": {
+    "message": "下一页评价",
+    "description": "Button that shows the next page of reviews (it shows only ›). Read by screen readers and shown on hover."
+  },
+  "reviewsPageOf": {
+    "message": "第 $PAGE$ 页，共 $PAGES$ 页",
+    "description": "Read by screen readers for the reviews page number (the screen shows \"1 / 3\"). $PAGE$ and $PAGES$ are numbers.",
+    "placeholders": {
+      "page": { "content": "$1", "example": "1" },
+      "pages": { "content": "$2", "example": "3" }
+    }
+  },
+  "githubStarsOne": {
+    "message": "1 颗星",
+    "description": "Number of stars of the project on GitHub, when there is exactly 1. Read by screen readers.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "githubStarsOther": {
+    "message": "$COUNT$ 颗星",
+    "description": "Number of stars of the project on GitHub (0, 2, 3, ...). Read by screen readers.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   }
 }

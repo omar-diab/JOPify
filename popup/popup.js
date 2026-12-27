@@ -259,13 +259,14 @@ openDashboardBtn.addEventListener('click', async function () {
 
 // Shows the small "⭐ Premium" link for free users. It reads only the saved status,
 // so the popup opens fast. The online check runs in the background (max every 12 hours).
+// Without Premium (PREMIUM_ENABLED in premium.js), the link is never shown.
 async function showPremiumLink() {
-  premiumRow.hidden = await isPremium();
+  premiumRow.hidden = !PREMIUM_ENABLED || await isPremium();
   refreshLicense();
 }
 
 onPremiumChange(function (premium) {
-  premiumRow.hidden = premium;
+  premiumRow.hidden = !PREMIUM_ENABLED || premium;
 });
 
 // Opens the dashboard with the Premium window already open.

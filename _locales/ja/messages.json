@@ -1,15 +1,11 @@
 {
   "extName": {
-    "message": "応募管理トラッカー",
+    "message": "JOPify – 応募管理トラッカー",
     "description": "Extension name, shown in Chrome and the Chrome Web Store. Max 75 characters."
   },
   "extDescription": {
     "message": "LinkedIn、Indeed などの求人をワンクリックで保存し、すべての応募状況を一か所で管理できます。",
     "description": "Extension description for the Chrome Web Store. MUST be under 132 characters."
-  },
-  "popupBrand": {
-    "message": "応募トラッカー",
-    "description": "Short app name in the popup header."
   },
   "openDashboard": {
     "message": "ダッシュボード ↗",
@@ -125,20 +121,6 @@
     "message": "この求人はもう存在しません。別のタブで削除された可能性があります。",
     "description": "Error when the job being edited was deleted meanwhile."
   },
-  "jobCountOne": {
-    "message": "1 件",
-    "description": "Total number of saved jobs, when there is exactly 1.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "1" }
-    }
-  },
-  "jobCountOther": {
-    "message": "$COUNT$ 件",
-    "description": "Total number of saved jobs (0, 2, 3, ...).",
-    "placeholders": {
-      "count": { "content": "$1", "example": "12" }
-    }
-  },
   "addJob": {
     "message": "+ 求人を追加",
     "description": "Dashboard button to add a job by hand."
@@ -250,10 +232,6 @@
       "days": { "content": "$2", "example": "7" }
     }
   },
-  "showThem": {
-    "message": "表示",
-    "description": "Banner button that shows only the jobs that need a follow-up."
-  },
   "followUpBadge": {
     "message": "⏰ フォローアップしましょう",
     "description": "Small label on a job applied 7+ days ago."
@@ -279,6 +257,17 @@
     "placeholders": {
       "title": { "content": "$1", "example": "Frontend Developer" }
     }
+  },
+  "viewJobLabel": {
+    "message": "$TITLE$ を表示",
+    "description": "Accessible label of a row's View button (eye icon). Opens all the details of the job.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Frontend Developer" }
+    }
+  },
+  "view": {
+    "message": "表示",
+    "description": "Tooltip of the eye button that shows all the details of a job."
   },
   "editJobLabel": {
     "message": "$TITLE$ を編集",
@@ -308,6 +297,22 @@
     "placeholders": {
       "title": { "content": "$1", "example": "Frontend Developer" }
     }
+  },
+  "confirmDeleteText": {
+    "message": "この操作は元に戻せません。",
+    "description": "Text under the \"Delete ...?\" question in the confirmation dialog."
+  },
+  "confirmDeleteYes": {
+    "message": "削除する",
+    "description": "Red button in the confirmation dialog that deletes the job."
+  },
+  "doneSaved": {
+    "message": "保存しました",
+    "description": "Short animated message after a job is saved (added or edited)."
+  },
+  "doneDeleted": {
+    "message": "削除しました",
+    "description": "Short animated message after a job is deleted."
   },
   "emptyNoJobsTitle": {
     "message": "保存された求人はまだありません",
@@ -417,6 +422,68 @@
     "message": "プランを選択",
     "description": "Heading above the list of plans."
   },
+  "planChooseTitle": {
+    "message": "プランを選択",
+    "description": "Title of the plans window."
+  },
+  "planFree": {
+    "message": "無料",
+    "description": "Name of the free plan."
+  },
+  "planPro": {
+    "message": "Pro",
+    "description": "Name of the middle paid plan. Usually kept as \"Pro\"."
+  },
+  "planMax": {
+    "message": "Max",
+    "description": "Name of the biggest paid plan. Usually kept as \"Max\"."
+  },
+  "planMostPopular": {
+    "message": "一番人気",
+    "description": "Small badge on top of the suggested plan."
+  },
+  "planCurrent": {
+    "message": "現在のプラン",
+    "description": "Disabled button on the plan the user already has."
+  },
+  "planComingSoon": {
+    "message": "近日公開",
+    "description": "Disabled button on a plan that cannot be bought yet."
+  },
+  "planSavePercent": {
+    "message": "$PERCENT$% お得",
+    "description": "Badge next to \"Yearly\": how much cheaper it is than paying monthly. $PERCENT$ is a number, like 17.",
+    "placeholders": {
+      "percent": { "content": "$1", "example": "17" }
+    }
+  },
+  "periodMonthShort": {
+    "message": "/ 月",
+    "description": "Shown after a big price, like \"$4.99 / month\"."
+  },
+  "periodYearShort": {
+    "message": "/ 年",
+    "description": "Shown after a big price, like \"$49.99 / year\"."
+  },
+  "planForever": {
+    "message": "ずっと無料",
+    "description": "Shown after the price of the free plan (\"$0 forever\")."
+  },
+  "planEverythingInFree": {
+    "message": "無料プランのすべて",
+    "description": "First line of the Pro plan features."
+  },
+  "planEverythingInPro": {
+    "message": "Pro のすべて",
+    "description": "First line of the Max plan features."
+  },
+  "planGet": {
+    "message": "$PLAN$ にする",
+    "description": "Button that opens the checkout for a plan. $PLAN$ is the plan name, like \"Pro\".",
+    "placeholders": {
+      "plan": { "content": "$1", "example": "Pro" }
+    }
+  },
   "planMonthly": {
     "message": "月額",
     "description": "Name of a plan paid every month."
@@ -465,10 +532,6 @@
     "placeholders": {
       "price": { "content": "$1", "example": "$4.99" }
     }
-  },
-  "choosePlan": {
-    "message": "選択",
-    "description": "Button to buy a plan."
   },
   "choosePlanLabel": {
     "message": "$PLAN$ プランを選択",
@@ -571,5 +634,72 @@
   "starCta": {
     "message": "★ GitHub でスター",
     "description": "Button of the GitHub star card. Keep \"GitHub\" and the ★."
+  },
+  "reviewsTitle": {
+    "message": "レビュー",
+    "description": "Title of the reviews section in the dashboard."
+  },
+  "reviewsAdd": {
+    "message": "レビューを書く",
+    "description": "Link that opens the review form on the developer's website in a new tab."
+  },
+  "reviewsSeeOriginal": {
+    "message": "原文を表示",
+    "description": "Small button under a translated review. Shows the text the person really wrote."
+  },
+  "reviewsSeeTranslation": {
+    "message": "翻訳を表示",
+    "description": "Small button under a review that shows its original text. Goes back to the translation."
+  },
+  "reviewsCountOne": {
+    "message": "1 件のレビュー",
+    "description": "Number of reviews, when there is exactly 1.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reviewsCountOther": {
+    "message": "$COUNT$ 件のレビュー",
+    "description": "Number of reviews (2, 3, ...).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reviewsOutOf5": {
+    "message": "5 点中 $RATING$ 点",
+    "description": "Read by screen readers instead of the star characters. $RATING$ is a number like 4.5.",
+    "placeholders": {
+      "rating": { "content": "$1", "example": "4.5" }
+    }
+  },
+  "reviewsPrev": {
+    "message": "前のレビュー",
+    "description": "Button that shows the previous page of reviews (it shows only ‹). Read by screen readers and shown on hover."
+  },
+  "reviewsNext": {
+    "message": "次のレビュー",
+    "description": "Button that shows the next page of reviews (it shows only ›). Read by screen readers and shown on hover."
+  },
+  "reviewsPageOf": {
+    "message": "$PAGE$ / $PAGES$ ページ",
+    "description": "Read by screen readers for the reviews page number (the screen shows \"1 / 3\"). $PAGE$ and $PAGES$ are numbers.",
+    "placeholders": {
+      "page": { "content": "$1", "example": "1" },
+      "pages": { "content": "$2", "example": "3" }
+    }
+  },
+  "githubStarsOne": {
+    "message": "スター 1 件",
+    "description": "Number of stars of the project on GitHub, when there is exactly 1. Read by screen readers.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "githubStarsOther": {
+    "message": "スター $COUNT$ 件",
+    "description": "Number of stars of the project on GitHub (0, 2, 3, ...). Read by screen readers.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   }
 }

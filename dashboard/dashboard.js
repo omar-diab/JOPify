@@ -1,7 +1,8 @@
 // The dashboard: shows all saved jobs, with filters, search and sort.
 // Uses t(), tCount(), I18n from ../shared/i18n.js,
 // readLicense(), refreshLicense(), activateLicense(), openUpgrade(), ... from ../shared/premium.js
-// and showAds(), renderAd() from ../shared/ads.js.
+// and startSpotlight() from ../shared/ads.js,
+// startReviews(), refreshReviews() from ../shared/reviews.js.
 // and STATUSES, h(), Store, updateJob(), followUpDue(), ... from ../shared/core.js.
 
 'use strict';
@@ -16,22 +17,22 @@ const state = {
   search: '',          // what is in the search box
   sort: 'saved-desc',  // the value of the sort select
   editingId: null,     // the id of the job open in the dialog, or null when adding a new job
+  viewingId: null,     // the id of the job open in the "View" dialog, or null
   premium: false,      // true if the user has Premium (saved on this computer)
   license: null,       // the saved license (to show the end of the key)
   licenseInput: '',    // what the user typed in the license key field
   licenseBusy: false,  // true while the key is checked with Dodo
-  premiumError: ''     // an error to show in the Premium dialog
+  premiumError: '',    // an error to show in the Premium dialog
+  billing: 'year'      // the plans window shows 'month' or 'year' prices
 };
 
 // ---------------------------------------------------------------------------
 // Page elements
 // ---------------------------------------------------------------------------
 
-const totalCount = document.getElementById('totalCount');
 const filtersBox = document.getElementById('filters');
 const searchInput = document.getElementById('search');
 const sortSelect = document.getElementById('sort');
-const followUpBanner = document.getElementById('followUpBanner');
 const tableWrap = document.getElementById('tableWrap');
 const jobsBody = document.getElementById('jobsBody');
 const emptyState = document.getElementById('emptyState');
@@ -41,15 +42,31 @@ const addBtn = document.getElementById('addBtn');
 const exportBtn = document.getElementById('exportBtn');
 const languageSelect = document.getElementById('languageSelect');
 const premiumBtn = document.getElementById('premiumBtn');
-const adSlot = document.getElementById('adSlot');
+const spotlightDialog = document.getElementById('spotlightDialog');
+const reviewsSection = document.getElementById('reviews');
 
 // The Premium dialog
 const premiumDialog = document.getElementById('premiumDialog');
 const premiumBody = document.getElementById('premiumBody');
+const premiumTitle = document.getElementById('premiumTitle');
 const premiumCloseBtn = document.getElementById('premiumCloseBtn');
 
 // The add / edit dialog
 const jobDialog = document.getElementById('jobDialog');
+
+// "Are you sure?" before deleting, and the animated "Saved" / "Deleted" message
+const confirmDialog = document.getElementById('confirmDialog');
+const confirmTitle = document.getElementById('confirmTitle');
+const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+const donePopup = document.getElementById('donePopup');
+const doneText = document.getElementById('doneText');
+
+// The "View" dialog (read only)
+const viewDialog = document.getElementById('viewDialog');
+const viewTitle = document.getElementById('viewTitle');
+const viewFields = document.getElementById('viewFields');
+const viewCloseBtn = document.getElementById('viewCloseBtn');
+const viewEditBtn = document.getElementById('viewEditBtn');
 const dialogForm = document.getElementById('dialogForm');
 const dialogTitle = document.getElementById('dialogTitle');
 const dialogError = document.getElementById('dialogError');
@@ -199,13 +216,50 @@ async function changeStatus(jobId, status) {
   }
 }
 
+// Opens the "Are you sure?" dialog. Resolves true for "Yes, delete", false for Cancel or Escape.
+function askDelete(job) {
+  return new Promise(function (resolve) {
+    confirmTitle.textContent = t('confirmDelete', job.title || t('thisJob'));
+    confirmDialog.returnValue = '';
+    confirmDialog.addEventListener('close', function () {
+      resolve(confirmDialog.returnValue === 'yes');
+    }, { once: true });
+    confirmDialog.showModal();
+    confirmCancelBtn.focus();
+  });
+}
+
+// Shows the animated message in the center for a moment: 'saved' (green check) or 'deleted' (red trash).
+// Screen readers read the text (role="status"). It never takes the focus or blocks a click.
+let doneTimer = null;
+function showDone(kind) {
+  clearTimeout(doneTimer);
+  doneText.textContent = t(kind === 'deleted' ? 'doneDeleted' : 'doneSaved');
+  donePopup.classList.remove('is-saved', 'is-deleted', 'is-leaving');
+  if (donePopup.matches(':popover-open')) {
+    donePopup.hidePopover();
+  }
+  // Read the size once, so the animation starts again from the beginning.
+  void donePopup.offsetWidth;
+  donePopup.classList.add('is-' + kind);
+  donePopup.showPopover();
+  doneTimer = setTimeout(function () {
+    donePopup.classList.add('is-leaving');
+    doneTimer = setTimeout(function () {
+      donePopup.hidePopover();
+      donePopup.classList.remove('is-leaving');
+    }, 250);
+  }, 1400);
+}
+
 // Asks first, then deletes the job. The list redraws through chrome.storage.onChanged.
 async function deleteJob(job) {
-  if (!confirm(t('confirmDelete', job.title || t('thisJob')))) {
+  if (!(await askDelete(job))) {
     return;
   }
   try {
     await Store.remove(job.id);
+    showDone('deleted');
   } catch (error) {
     console.error('Could not delete the job:', error);
   }
@@ -215,14 +269,18 @@ async function deleteJob(job) {
 // Building the parts of the page (only with h(), never innerHTML)
 // ---------------------------------------------------------------------------
 
+// Statuses whose filter chip gets a colored background and a red count badge when they have jobs.
+const ALERT_STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+
 // Draws the "All" chip, one chip per status (with counts) and the follow-up chip.
 function renderFilters(followUpCount) {
   const chips = [];
 
-  function chip(id, label, count, extraClass) {
+  function chip(id, label, count, extraClass, title) {
     return h('button', {
       type: 'button',
       class: 'filter-chip' + (extraClass ? ' ' + extraClass : ''),
+      title: title || null,
       'aria-pressed': String(state.filter === id),
       dataset: { focusKey: 'filter-' + id },
       onclick: function () {
@@ -230,7 +288,8 @@ function renderFilters(followUpCount) {
         render();
       }
     },
-      extraClass ? h('span', { class: 'dot', 'aria-hidden': 'true' }) : null,
+      // Status chips have a colored dot.
+      extraClass && extraClass.startsWith('st-') ? h('span', { class: 'dot', 'aria-hidden': 'true' }) : null,
       label,
       h('span', { class: 'count', text: String(count) })
     );
@@ -241,41 +300,20 @@ function renderFilters(followUpCount) {
     const count = state.jobs.filter(function (job) {
       return job.status === status.id;
     }).length;
-    chips.push(chip(status.id, statusLabel(status.id), count, 'st-' + status.id));
+    // Applied, Interview, Offer and Rejected are important: with jobs, they get a red badge like the follow-up chip.
+    const alert = count > 0 && ALERT_STATUSES.includes(status.id);
+    chips.push(chip(status.id, statusLabel(status.id), count, 'st-' + status.id + (alert ? ' chip-alert' : '')));
   });
 
-  // The follow-up chip only shows when it is useful.
+  // The follow-up chip only shows when it is useful. Its orange background replaces the old banner,
+  // and the banner's sentence ("1 application was sent 7+ days ago...") is its tooltip.
   if (followUpCount > 0 || state.filter === 'followup') {
-    chips.push(chip('followup', t('filterFollowUp'), followUpCount, null));
+    const title = followUpCount > 0 ? tCount('bannerFollowUp', followUpCount, [FOLLOW_UP_DAYS]) : null;
+    chips.push(chip('followup', t('filterFollowUp'), followUpCount,
+      'filter-followup' + (followUpCount > 0 ? ' chip-alert' : ''), title));
   }
 
   filtersBox.replaceChildren(...chips);
-}
-
-// Shows the orange banner when some applications need a follow-up.
-function renderFollowUpBanner(followUpCount) {
-  if (followUpCount === 0) {
-    followUpBanner.hidden = true;
-    followUpBanner.replaceChildren();
-    return;
-  }
-
-  const message = tCount('bannerFollowUp', followUpCount, [FOLLOW_UP_DAYS]);
-
-  followUpBanner.replaceChildren(
-    h('span', { text: message }),
-    state.filter === 'followup'
-      ? null
-      : h('button', {
-          type: 'button',
-          class: 'btn btn-sm',
-          onclick: function () {
-            state.filter = 'followup';
-            render();
-          }
-        }, t('showThem'))
-  );
-  followUpBanner.hidden = false;
 }
 
 // A table cell with user text. Shows "—" when empty.
@@ -337,30 +375,105 @@ function statusCell(job) {
   );
 }
 
-// Actions cell: the Edit and Delete buttons.
+// Actions cell: three icon buttons, View (eye), Edit (pencil) and Delete (trash).
+// The icons are drawn by CSS. Screen readers hear the aria-label, and the mouse shows the title.
 function actionsCell(job) {
   const name = job.title || t('thisJob');
+
+  function iconButton(icon, label, tooltip, focusKey, onclick, extraClass) {
+    return h('button', {
+      type: 'button',
+      class: 'btn btn-ghost btn-sm icon-btn icon-' + icon + (extraClass ? ' ' + extraClass : ''),
+      'aria-label': label,
+      title: tooltip,
+      dataset: { id: job.id, focusKey: focusKey + '-' + job.id },
+      onclick: onclick
+    });
+  }
+
   return h('td', { class: 'col-actions', 'data-label': t('colActions') },
     h('div', { class: 'row-actions' },
-      h('button', {
-        type: 'button',
-        class: 'btn btn-ghost btn-sm',
-        'aria-label': t('editJobLabel', name),
-        dataset: { id: job.id, focusKey: 'edit-' + job.id },
-        onclick: function () {
-          openEditor(job);
-        }
-      }, t('edit')),
-      h('button', {
-        type: 'button',
-        class: 'btn btn-ghost btn-sm danger',
-        'aria-label': t('deleteJobLabel', name),
-        onclick: function () {
-          deleteJob(job);
-        }
-      }, t('delete'))
+      iconButton('view', t('viewJobLabel', name), t('view'), 'view', function () {
+        openViewer(job);
+      }),
+      iconButton('edit', t('editJobLabel', name), t('edit'), 'edit', function () {
+        openEditor(job);
+      }),
+      iconButton('delete', t('deleteJobLabel', name), t('delete'), 'delete', function () {
+        deleteJob(job);
+      }, 'danger')
     )
   );
+}
+
+// ---------------------------------------------------------------------------
+// The "View" dialog: every detail of one job, read only, with the full notes.
+// ---------------------------------------------------------------------------
+
+// One line of the details: a label and its value ("—" when empty).
+function viewField(label, value, wide) {
+  let content = value;
+  if (value === null || value === undefined || value === '') {
+    content = h('span', { class: 'cell-empty', text: '—' });
+  } else if (typeof value === 'string') {
+    content = h('span', { class: 'cell-text', dir: 'auto', text: value });
+  }
+  return h('div', { class: 'view-field' + (wide ? ' span-2' : '') },
+    h('dt', { text: label }),
+    h('dd', null, content)
+  );
+}
+
+// Fills the dialog from the saved job. Called on open, and by render() while it is open,
+// so a change made somewhere else (the popup, another tab) shows at once.
+function fillViewer(job) {
+  viewTitle.textContent = job.title || t('untitledJob');
+
+  const href = safeHref(job.url);
+  const link = href
+    ? h('a', { class: 'view-link', href: href, target: '_blank', rel: 'noopener noreferrer', dir: 'ltr', text: job.url })
+    : (job.url || '');
+
+  const status = h('span', { class: 'view-status' },
+    h('span', { class: 'pill st-' + job.status, text: statusLabel(job.status) }),
+    followUpDue(job)
+      ? h('span', { class: 'followup-badge', title: t('followUpTooltip', followUpDays(job)) }, t('followUpBadge'))
+      : null
+  );
+
+  const notes = job.notes ? h('p', { class: 'view-notes', dir: 'auto', text: job.notes }) : '';
+
+  viewFields.replaceChildren(
+    viewField(t('fieldCompany'), job.company),
+    viewField(t('fieldLocation'), job.location),
+    viewField(t('fieldStatus'), status),
+    viewField(t('colSaved'), job.dateSaved ? formatDate(job.dateSaved) : ''),
+    viewField(t('fieldDateApplied'), job.dateApplied ? formatDate(job.dateApplied) : ''),
+    viewField(t('fieldLink'), link, true),
+    viewField(t('fieldNotes'), notes, true)
+  );
+}
+
+function openViewer(job) {
+  state.viewingId = job.id;
+  fillViewer(job);
+  viewDialog.showModal();
+  viewCloseBtn.focus();
+}
+
+// While the View dialog is open: show the newest data, or close it if the job was deleted.
+function refreshViewer() {
+  if (!viewDialog.open || !state.viewingId) {
+    return;
+  }
+  const job = state.jobs.find(function (item) {
+    return item.id === state.viewingId;
+  });
+  if (job) {
+    fillViewer(job);
+  } else {
+    viewDialog.close();
+  }
 }
 
 // One table row for one job. data-label on each cell is used by the phone card view.
@@ -391,18 +504,6 @@ function renderEmptyState(visibleCount) {
   tableWrap.hidden = isEmpty;
 }
 
-// The sponsored card sits between the toolbar and the list, or inside the empty
-// state when the list is empty (never between rows, and never two cards at once).
-function placeAd() {
-  if (!emptyState.hidden) {
-    if (adSlot.parentElement !== emptyState) {
-      emptyState.appendChild(adSlot);
-    }
-  } else if (adSlot.nextElementSibling !== tableWrap) {
-    tableWrap.before(adSlot);
-  }
-}
-
 // ---------------------------------------------------------------------------
 // render(): draws the whole page again from the state.
 // Call it after ANY change: new jobs, a filter click, typing in search, ...
@@ -416,12 +517,10 @@ function render() {
   const followUpCount = state.jobs.filter(followUpDue).length;
   const jobs = visibleJobs();
 
-  totalCount.textContent = tCount('jobCount', state.jobs.length);
   renderFilters(followUpCount);
-  renderFollowUpBanner(followUpCount);
   jobsBody.replaceChildren(...jobs.map(jobRow));
   renderEmptyState(jobs.length);
-  placeAd();
+  refreshViewer();
 
   if (focusKey) {
     const again = document.querySelector('[data-focus-key="' + CSS.escape(focusKey) + '"]');
@@ -545,6 +644,7 @@ async function saveEditor() {
     await Store.upsert(job);
     // No render() here: chrome.storage.onChanged will redraw the list.
     jobDialog.close();
+    showDone('saved');
   } catch (error) {
     console.error('Could not save the job:', error);
     showDialogError(t('errorSaveFailed'));
@@ -639,7 +739,7 @@ function exportCsv() {
 function renderPremiumButton() {
   premiumBtn.textContent = t(state.premium ? 'premiumBadge' : 'goPremium');
   premiumBtn.classList.toggle('is-premium', state.premium);
-  premiumBtn.hidden = false;
+  premiumBtn.hidden = !PREMIUM_ENABLED;
 }
 
 // A price in the chosen language and the plan's currency: 499 cents + "usd" → "$4.99".
@@ -686,31 +786,121 @@ const LICENSE_ERROR_KEYS = Object.freeze({
   network: 'licenseNetworkError'
 });
 
-// One plan: its name, its price and a "Choose" button that opens the Dodo checkout.
-function planCard(plan) {
-  const name = planName(plan);
-  return h('div', { class: 'plan-card' },
-    h('div', { class: 'plan-name', text: name }),
-    h('div', { class: 'plan-price', text: planPrice(plan) }),
-    h('button', {
+// What each plan has. TODO: the final list comes later; then every line gets a translated message.
+// A line is a message key (translated) or { text } (English only, for now).
+const PLAN_FEATURES = Object.freeze({
+  free: [
+    { text: 'Save unlimited jobs' },
+    { text: 'Dashboard, filters and search' },
+    { text: 'Export to CSV' },
+    { text: 'Small sponsored cards' }
+  ],
+  pro: [
+    'planEverythingInFree',
+    'premiumNoAds',
+    'premiumSupport',
+    { text: 'Placeholder: Pro feature' }
+  ],
+  max: [
+    'planEverythingInPro',
+    'premiumAiSoon',
+    { text: 'Ask Jope, your AI job buddy (coming soon)' },
+    { text: 'Placeholder: Max feature' }
+  ]
+});
+
+// The Monthly | Yearly switch. "Yearly" shows how much it saves ("Save 17%").
+function billingSwitch() {
+  const saving = yearlySavingPercent(planFor('pro', 'month'), planFor('pro', 'year'));
+
+  function option(interval, label, extra) {
+    return h('button', {
       type: 'button',
-      class: 'btn btn-primary btn-sm',
-      'aria-label': t('choosePlanLabel', name),
+      class: 'billing-option',
+      'aria-pressed': String(state.billing === interval),
+      onclick: function () {
+        if (state.billing !== interval) {
+          state.billing = interval;
+          renderPremiumDialog();
+          // Keep the focus on the switch after it is drawn again.
+          const again = premiumBody.querySelector('.billing-option[aria-pressed="true"]');
+          if (again) {
+            again.focus();
+          }
+        }
+      }
+    }, label, extra);
+  }
+
+  return h('div', { class: 'billing-switch', role: 'group', 'aria-label': t('premiumChoosePlan') },
+    option('month', t('planMonthly')),
+    option('year', t('planYearly'),
+      saving > 0 ? h('span', { class: 'billing-save', text: t('planSavePercent', saving) }) : null)
+  );
+}
+
+// One plan card: name, price, button and what it includes.
+function tierCard(tier) {
+  const isFree = tier === 'free';
+  const plan = isFree ? null : planFor(tier, state.billing);
+  const name = t(isFree ? 'planFree' : tier === 'pro' ? 'planPro' : 'planMax');
+  const featured = tier === 'pro';
+
+  // Price: "$0 forever", "$4.99 / month", or "$49.99 / year" with "$4.17 / month" under it.
+  let amount;
+  let period;
+  let sub = null;
+  if (isFree) {
+    amount = formatPrice({ unitAmountCents: 0, currency: 'usd' }).replace(/[.,]00$/, '');
+    period = t('planForever');
+  } else {
+    amount = formatPrice(plan);
+    period = t(plan.interval === 'year' ? 'periodYearShort' : 'periodMonthShort');
+    if (plan.interval === 'year') {
+      sub = t('pricePerMonth', formatPrice({ unitAmountCents: Math.round(plan.unitAmountCents / 12), currency: plan.currency }));
+    }
+  }
+
+  let button;
+  if (isFree) {
+    button = h('button', { type: 'button', class: 'btn tier-btn', disabled: true }, t('planCurrent'));
+  } else if (!plan.productId) {
+    button = h('button', { type: 'button', class: 'btn tier-btn', disabled: true }, t('planComingSoon'));
+  } else {
+    button = h('button', {
+      type: 'button',
+      class: 'btn tier-btn' + (featured ? ' btn-primary' : ''),
+      'aria-label': t('choosePlanLabel', name + ' · ' + planName(plan)),
       onclick: function () {
         openUpgrade(plan.id).catch(function (error) {
           console.error('Could not open the checkout page:', error);
         });
       }
-    }, t('choosePlan'))
+    }, t('planGet', name));
+  }
+
+  const features = h('ul', { class: 'tier-features' },
+    PLAN_FEATURES[tier].map(function (line) {
+      return h('li', { text: typeof line === 'string' ? t(line) : line.text });
+    })
+  );
+
+  return h('section', { class: 'tier-card tier-' + tier + (featured ? ' is-featured' : ''), 'aria-label': name },
+    featured ? h('span', { class: 'tier-badge', text: t('planMostPopular') }) : null,
+    h('h3', { class: 'tier-name', text: name }),
+    h('p', { class: 'tier-price' },
+      h('span', { class: 'tier-amount', text: amount }),
+      h('span', { class: 'tier-period', text: period })
+    ),
+    h('p', { class: 'tier-sub', text: sub || '\u00a0' }),
+    button,
+    features
   );
 }
 
-// The plans, cheapest first.
+// The three plans side by side: Free, Pro (most popular), Max.
 function plansSection() {
-  const plans = loadPlans().slice().sort(function (a, b) {
-    return a.unitAmountCents - b.unitAmountCents;
-  });
-  return h('div', { class: 'plan-list' }, plans.map(planCard));
+  return h('div', { class: 'tier-list' }, ['free'].concat(PREMIUM_TIERS).map(tierCard));
 }
 
 // "Already bought Premium?": a field for the license key and an Activate button.
@@ -730,7 +920,7 @@ function licenseForm() {
   });
   input.value = state.licenseInput;
 
-  return h('form', {
+  const form = h('form', {
     class: 'license-form',
     novalidate: true,
     onsubmit: function (event) {
@@ -738,13 +928,19 @@ function licenseForm() {
       activateFromForm();
     }
   },
-    h('label', { for: 'licenseInput', class: 'premium-heading license-label', text: t('licenseHaveKey') }),
+    h('label', { for: 'licenseInput', class: 'visually-hidden', text: t('licensePlaceholder') }),
     h('div', { class: 'license-row' },
       input,
       h('button', { type: 'submit', class: 'btn btn-primary btn-sm', disabled: state.licenseBusy },
         t(state.licenseBusy ? 'licenseActivating' : 'licenseActivate'))
     ),
     h('p', { class: 'premium-muted', text: t('licenseEmailHint') })
+  );
+
+  // Folded under the plans: most people do not have a key yet. Open while typing or after an error.
+  return h('details', { class: 'license-box', open: Boolean(state.licenseInput || state.premiumError || state.licenseBusy) },
+    h('summary', { class: 'license-summary', text: t('licenseHaveKey') }),
+    form
   );
 }
 
@@ -805,13 +1001,14 @@ function renderPremiumDialog() {
   } else {
     parts.push(
       h('p', { class: 'premium-intro', text: t('premiumIntro') }),
-      h('h3', { class: 'premium-heading', text: t('premiumIncluded') }),
-      benefits,
-      h('h3', { class: 'premium-heading', text: t('premiumChoosePlan') }),
+      billingSwitch(),
       plansSection(),
       licenseForm()
     );
   }
+  // Free users see "Choose your plan", Premium users "⭐ Premium".
+  premiumTitle.textContent = t(state.premium ? 'premiumTitle' : 'planChooseTitle');
+  premiumDialog.classList.toggle('is-plans', !state.premium);
 
   if (state.premiumError) {
     parts.push(h('p', { class: 'form-error', role: 'alert', text: state.premiumError }));
@@ -826,6 +1023,11 @@ function openPremiumDialog() {
   renderPremiumDialog();
   if (!premiumDialog.open) {
     premiumDialog.showModal();
+    // Start on the chosen Monthly / Yearly option (not on the first button, which looked chosen).
+    const chosen = premiumBody.querySelector('.billing-option[aria-pressed="true"]');
+    if (chosen) {
+      chosen.focus({ focusVisible: false });
+    }
   }
 }
 
@@ -870,6 +1072,25 @@ dialogForm.addEventListener('submit', function (event) {
 
 cancelBtn.addEventListener('click', function () {
   jobDialog.close();
+});
+
+viewCloseBtn.addEventListener('click', function () {
+  viewDialog.close();
+});
+
+// "Edit" in the View dialog: close it and open the same job in the editor.
+viewEditBtn.addEventListener('click', function () {
+  const job = state.jobs.find(function (item) {
+    return item.id === state.viewingId;
+  });
+  viewDialog.close();
+  if (job) {
+    openEditor(job);
+  }
+});
+
+viewDialog.addEventListener('close', function () {
+  state.viewingId = null;
 });
 
 // Runs every time the dialog closes: Save, Cancel or the Escape key.
@@ -921,12 +1142,29 @@ chrome.storage.onChanged.addListener(async function (changes, areaName) {
 // ---------------------------------------------------------------------------
 
 // Fills the language picker. Each language is shown in its own name.
+// The language picker. With styled menus (Chrome 135+), the closed field shows only the flag
+// and a short code ("🇬🇧 EN"), and the open menu shows the flag and the full name.
+// <selectedcontent> copies the chosen line into the field, and CSS hides the parts not wanted there.
+// Older browsers get plain lines: "🇬🇧 English (UK)".
 function buildLanguageOptions() {
-  languageSelect.replaceChildren(
-    ...LANGUAGES.map(function (language) {
-      return h('option', { value: language.code, lang: language.code.replace(/_/g, '-') }, language.name);
-    })
-  );
+  const styled = CSS.supports('appearance', 'base-select');
+  const options = LANGUAGES.map(function (language) {
+    const attrs = { value: language.code, lang: language.code.replace(/_/g, '-') };
+    if (!styled) {
+      return h('option', attrs, language.flag + ' ' + language.name);
+    }
+    // What screen readers say ("English (UK)"). Not the label attribute: it would replace the flag in the menu.
+    attrs['aria-label'] = language.name;
+    return h('option', attrs,
+      h('span', { class: 'lang-flag', 'aria-hidden': 'true', text: language.flag }),
+      h('span', { class: 'lang-short', 'aria-hidden': 'true', text: language.short }),
+      h('span', { class: 'lang-name', text: language.name })
+    );
+  });
+  if (styled) {
+    options.unshift(h('button', { type: 'button', class: 'lang-current' }, h('selectedcontent')));
+  }
+  languageSelect.replaceChildren(...options);
   languageSelect.value = I18n.lang;
 }
 
@@ -942,7 +1180,7 @@ function refreshLanguage() {
   if (premiumDialog.open) {
     renderPremiumDialog();
   }
-  renderAd(adSlot, AD_OPTIONS);
+  refreshReviews();
   render();
 }
 
@@ -965,7 +1203,6 @@ async function init() {
   state.premium = Boolean(state.license && state.license.premium);
   renderPremiumButton();
   refreshLicense();
-  showAds(adSlot, AD_OPTIONS);
 
   buildLanguageOptions();
   buildStatusOptions();
@@ -977,11 +1214,18 @@ async function init() {
   }
   render();
 
+  // Reviews load in the background: the dashboard never waits for them.
+  startReviews(reviewsSection);
+
   // The popup's "⭐ Premium" link opens dashboard.html#premium.
-  if (location.hash === '#premium') {
+  if (location.hash === '#premium' && PREMIUM_ENABLED) {
     history.replaceState(null, '', location.pathname + location.search);
     openPremiumDialog();
+    return;
   }
+
+  // The big card in the center: every minute while the dashboard is open (see shared/ads.js).
+  startSpotlight(spotlightDialog, AD_OPTIONS);
 }
 
 init();

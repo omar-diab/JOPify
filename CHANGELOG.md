@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Premium** (optional): monthly or yearly plan with Dodo Payments and license keys. Removes the sponsored cards and the "Remove ads" link opens it. All current features stay free.
+- **Reviews** in the dashboard: public user reviews from omardiab.vercel.app, with the average rating, translations ("See original" to read the real text) and an "Add your opinion" button with the number of reviews. Shows 3 reviews at a time, with ‹ › page buttons when there are more. Only downloads the reviews: no user data is sent. Hidden when offline.
+- **GitHub stars** button next to the reviews, with the project's star count (from GitHub's public API, checked at most every 6 hours).
+
+### Changed
+
+- **New name: JOPify.** The dashboard, popup and tab title say "JOPify". In Chrome and the Web Store it is "JOPify – Job Application Tracker" (the second part in each language). The job count under the name is gone (the "All" filter shows it).
+- **Dashboard layout**: on wide screens (1300px+), the reviews are a side panel next to the jobs (9 of 12 columns for the jobs, 3 for the reviews), on the left in Arabic. The table becomes cards whenever its column is too narrow, so it is never cut off.
+- **Toolbar**: Export CSV and + Add job moved from the top bar to the right of the search field, and the filter chips are on their own line right above the table. The sponsored card is no longer shown in the dashboard.
+- **Row actions**: View (eye), Edit (pencil) and Delete (trash) are icon buttons. View opens all the details of a job, with the full notes.
+- **Colors**: Saved is teal (it was gray). Applied, Interview, Offer, Rejected and Follow up chips get a red count badge when they have jobs.
+- **Follow-up**: the orange banner is gone. The "⏰ Follow up" filter chip now has the orange background, and its tooltip says how many applications need a follow-up.
 
 ## [1.0.0] - 2026-10-25
 

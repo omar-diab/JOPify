@@ -1,13 +1,13 @@
 # Privacy Policy
 
-**Job Application Tracker** · Last updated: 25 October 2026
+**JOPify – Job Application Tracker** · Last updated: 27 December 2026
 
-Job Application Tracker is a Chrome extension that helps you save and track your job applications. It was built to respect your privacy.
+JOPify is a Chrome extension that helps you save and track your job applications. It was built to respect your privacy.
 
 ## The short version
 
 **Your job data stays on your computer.** It is never sent to us or to anyone else.
-The only online service is **Dodo Payments**, and only for the optional Premium plan.
+The extension connects to only three places: **Dodo Payments**, only for the optional Premium plan, **omardiab.vercel.app**, to show public user reviews in the dashboard, and **GitHub**, to show how many stars the project has. None of them receives your jobs or anything about you.
 
 ## What the extension stores
 
@@ -35,6 +35,23 @@ The free version shows small cards marked **"Sponsored"**, only inside the exten
 - **We track nothing:** we don't count views or clicks, and nothing about you or your jobs is sent to us or to the sponsor.
 - To show a different card each time, the extension remembers **only the id of the last card shown**, on your computer.
 - If you click a sponsored card, the sponsor's website opens in a new tab. **That website has its own privacy policy**, and we don't control it.
+
+## User reviews in the dashboard
+
+The dashboard shows reviews that other users wrote about the extension. They come from the developer's website, **[omardiab.vercel.app](https://omardiab.vercel.app)**.
+
+- When you open the dashboard, the extension **downloads** the public list of reviews with one simple request: `GET https://omardiab.vercel.app/api/reviews/job-application-tracker`.
+- **It sends no user data.** The request contains no jobs, no notes, no license key, no ids and no cookies. Like every browser request, it reaches the server with your IP address, and Chrome adds the extension's public id as its origin.
+- Offline or if the site is down, the reviews are simply hidden. Everything else works.
+- **"Add your opinion"** opens the review form on the website in a new tab. Anything you type there goes to the website, only if you choose to send it, and is covered by that website's own policy.
+
+## GitHub star count in the dashboard
+
+Next to the reviews, the dashboard shows how many stars the project has on GitHub.
+
+- The extension gets this number from GitHub's public API with one simple request: `GET https://api.github.com/repos/omar-diab/Job-Application-Tracker`. It sends **no user data, no ids and no cookies**. Like every browser request, it reaches GitHub with your IP address. See the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- The number is saved on your computer and asked again **at most every 6 hours**.
+- Clicking the button opens the project's GitHub page in a new tab.
 
 ## Premium and payments
 

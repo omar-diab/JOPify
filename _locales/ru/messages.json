@@ -1,15 +1,11 @@
 {
   "extName": {
-    "message": "Трекер откликов на вакансии",
+    "message": "JOPify – Трекер откликов на вакансии",
     "description": "Extension name, shown in Chrome and the Chrome Web Store. Max 75 characters."
   },
   "extDescription": {
     "message": "Сохраняйте вакансии с LinkedIn, Indeed и других сайтов в один клик и следите за всеми откликами в одном месте.",
     "description": "Extension description for the Chrome Web Store. MUST be under 132 characters."
-  },
-  "popupBrand": {
-    "message": "Трекер вакансий",
-    "description": "Short app name in the popup header."
   },
   "openDashboard": {
     "message": "Панель ↗",
@@ -125,20 +121,6 @@
     "message": "Этой вакансии больше нет. Возможно, её удалили в другой вкладке.",
     "description": "Error when the job being edited was deleted meanwhile."
   },
-  "jobCountOne": {
-    "message": "1 вакансия",
-    "description": "Total number of saved jobs, when there is exactly 1.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "1" }
-    }
-  },
-  "jobCountOther": {
-    "message": "Вакансий: $COUNT$",
-    "description": "Total number of saved jobs (0, 2, 3, ...).",
-    "placeholders": {
-      "count": { "content": "$1", "example": "12" }
-    }
-  },
   "addJob": {
     "message": "+ Добавить вакансию",
     "description": "Dashboard button to add a job by hand."
@@ -250,10 +232,6 @@
       "days": { "content": "$2", "example": "7" }
     }
   },
-  "showThem": {
-    "message": "Показать",
-    "description": "Banner button that shows only the jobs that need a follow-up."
-  },
   "followUpBadge": {
     "message": "⏰ Стоит напомнить о себе",
     "description": "Small label on a job applied 7+ days ago."
@@ -279,6 +257,17 @@
     "placeholders": {
       "title": { "content": "$1", "example": "Frontend Developer" }
     }
+  },
+  "viewJobLabel": {
+    "message": "Просмотреть $TITLE$",
+    "description": "Accessible label of a row's View button (eye icon). Opens all the details of the job.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Frontend Developer" }
+    }
+  },
+  "view": {
+    "message": "Просмотр",
+    "description": "Tooltip of the eye button that shows all the details of a job."
   },
   "editJobLabel": {
     "message": "Изменить: $TITLE$",
@@ -308,6 +297,22 @@
     "placeholders": {
       "title": { "content": "$1", "example": "Frontend Developer" }
     }
+  },
+  "confirmDeleteText": {
+    "message": "Это действие нельзя отменить.",
+    "description": "Text under the \"Delete ...?\" question in the confirmation dialog."
+  },
+  "confirmDeleteYes": {
+    "message": "Да, удалить",
+    "description": "Red button in the confirmation dialog that deletes the job."
+  },
+  "doneSaved": {
+    "message": "Сохранено",
+    "description": "Short animated message after a job is saved (added or edited)."
+  },
+  "doneDeleted": {
+    "message": "Удалено",
+    "description": "Short animated message after a job is deleted."
   },
   "emptyNoJobsTitle": {
     "message": "Сохранённых вакансий пока нет",
@@ -417,6 +422,68 @@
     "message": "Выберите план",
     "description": "Heading above the list of plans."
   },
+  "planChooseTitle": {
+    "message": "Выберите тариф",
+    "description": "Title of the plans window."
+  },
+  "planFree": {
+    "message": "Бесплатный",
+    "description": "Name of the free plan."
+  },
+  "planPro": {
+    "message": "Pro",
+    "description": "Name of the middle paid plan. Usually kept as \"Pro\"."
+  },
+  "planMax": {
+    "message": "Max",
+    "description": "Name of the biggest paid plan. Usually kept as \"Max\"."
+  },
+  "planMostPopular": {
+    "message": "Самый популярный",
+    "description": "Small badge on top of the suggested plan."
+  },
+  "planCurrent": {
+    "message": "Ваш тариф",
+    "description": "Disabled button on the plan the user already has."
+  },
+  "planComingSoon": {
+    "message": "Скоро",
+    "description": "Disabled button on a plan that cannot be bought yet."
+  },
+  "planSavePercent": {
+    "message": "Экономия $PERCENT$%",
+    "description": "Badge next to \"Yearly\": how much cheaper it is than paying monthly. $PERCENT$ is a number, like 17.",
+    "placeholders": {
+      "percent": { "content": "$1", "example": "17" }
+    }
+  },
+  "periodMonthShort": {
+    "message": "/ месяц",
+    "description": "Shown after a big price, like \"$4.99 / month\"."
+  },
+  "periodYearShort": {
+    "message": "/ год",
+    "description": "Shown after a big price, like \"$49.99 / year\"."
+  },
+  "planForever": {
+    "message": "навсегда",
+    "description": "Shown after the price of the free plan (\"$0 forever\")."
+  },
+  "planEverythingInFree": {
+    "message": "Всё из Бесплатного",
+    "description": "First line of the Pro plan features."
+  },
+  "planEverythingInPro": {
+    "message": "Всё из Pro",
+    "description": "First line of the Max plan features."
+  },
+  "planGet": {
+    "message": "Перейти на $PLAN$",
+    "description": "Button that opens the checkout for a plan. $PLAN$ is the plan name, like \"Pro\".",
+    "placeholders": {
+      "plan": { "content": "$1", "example": "Pro" }
+    }
+  },
   "planMonthly": {
     "message": "Ежемесячно",
     "description": "Name of a plan paid every month."
@@ -465,10 +532,6 @@
     "placeholders": {
       "price": { "content": "$1", "example": "$4.99" }
     }
-  },
-  "choosePlan": {
-    "message": "Выбрать",
-    "description": "Button to buy a plan."
   },
   "choosePlanLabel": {
     "message": "Выбрать план: $PLAN$",
@@ -571,5 +634,72 @@
   "starCta": {
     "message": "★ Звезда на GitHub",
     "description": "Button of the GitHub star card. Keep \"GitHub\" and the ★."
+  },
+  "reviewsTitle": {
+    "message": "Отзывы",
+    "description": "Title of the reviews section in the dashboard."
+  },
+  "reviewsAdd": {
+    "message": "Оставить отзыв",
+    "description": "Link that opens the review form on the developer's website in a new tab."
+  },
+  "reviewsSeeOriginal": {
+    "message": "Показать оригинал",
+    "description": "Small button under a translated review. Shows the text the person really wrote."
+  },
+  "reviewsSeeTranslation": {
+    "message": "Показать перевод",
+    "description": "Small button under a review that shows its original text. Goes back to the translation."
+  },
+  "reviewsCountOne": {
+    "message": "1 отзыв",
+    "description": "Number of reviews, when there is exactly 1.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reviewsCountOther": {
+    "message": "Отзывов: $COUNT$",
+    "description": "Number of reviews (2, 3, ...).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reviewsOutOf5": {
+    "message": "$RATING$ из 5",
+    "description": "Read by screen readers instead of the star characters. $RATING$ is a number like 4.5.",
+    "placeholders": {
+      "rating": { "content": "$1", "example": "4.5" }
+    }
+  },
+  "reviewsPrev": {
+    "message": "Предыдущие отзывы",
+    "description": "Button that shows the previous page of reviews (it shows only ‹). Read by screen readers and shown on hover."
+  },
+  "reviewsNext": {
+    "message": "Следующие отзывы",
+    "description": "Button that shows the next page of reviews (it shows only ›). Read by screen readers and shown on hover."
+  },
+  "reviewsPageOf": {
+    "message": "Страница $PAGE$ из $PAGES$",
+    "description": "Read by screen readers for the reviews page number (the screen shows \"1 / 3\"). $PAGE$ and $PAGES$ are numbers.",
+    "placeholders": {
+      "page": { "content": "$1", "example": "1" },
+      "pages": { "content": "$2", "example": "3" }
+    }
+  },
+  "githubStarsOne": {
+    "message": "1 звезда",
+    "description": "Number of stars of the project on GitHub, when there is exactly 1. Read by screen readers.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "githubStarsOther": {
+    "message": "Звёзд: $COUNT$",
+    "description": "Number of stars of the project on GitHub (0, 2, 3, ...). Read by screen readers.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   }
 }

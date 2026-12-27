@@ -8,26 +8,27 @@
 //   await I18n.init();               // once, when the page starts
 //   t('saveJob')                     // → "Save job"
 //   t('noticeAlreadySaved', date)    // → "Already saved on 24 Oct 2026"
-//   tCount('jobCount', 5)            // → "5 jobs"
+//   tCount('reviewsCount', 5)        // → "5 reviews"
 //   <button data-i18n="saveJob">     // filled by I18n.apply()
 
 'use strict';
 
 // Languages the user can choose, each in its own name.
+// flag and short are for the language picker: "🇬🇧 EN" when closed, the full name in the menu.
 const LANGUAGES = Object.freeze([
-  Object.freeze({ code: 'en', name: 'English' }),
-  Object.freeze({ code: 'en_GB', name: 'English (UK)' }),
-  Object.freeze({ code: 'ar', name: 'العربية' }),
-  Object.freeze({ code: 'de', name: 'Deutsch' }),
-  Object.freeze({ code: 'es', name: 'Español' }),
-  Object.freeze({ code: 'fr', name: 'Français' }),
-  Object.freeze({ code: 'id', name: 'Bahasa Indonesia' }),
-  Object.freeze({ code: 'pt_BR', name: 'Português (Brasil)' }),
-  Object.freeze({ code: 'ru', name: 'Русский' }),
-  Object.freeze({ code: 'tr', name: 'Türkçe' }),
-  Object.freeze({ code: 'hi', name: 'हिन्दी' }),
-  Object.freeze({ code: 'zh_CN', name: '简体中文' }),
-  Object.freeze({ code: 'ja', name: '日本語' })
+  Object.freeze({ code: 'en', name: 'English', short: 'EN', flag: '🇺🇸' }),
+  Object.freeze({ code: 'en_GB', name: 'English (UK)', short: 'EN', flag: '🇬🇧' }),
+  Object.freeze({ code: 'ar', name: 'العربية', short: 'AR', flag: '🇸🇦' }),
+  Object.freeze({ code: 'de', name: 'Deutsch', short: 'DE', flag: '🇩🇪' }),
+  Object.freeze({ code: 'es', name: 'Español', short: 'ES', flag: '🇪🇸' }),
+  Object.freeze({ code: 'fr', name: 'Français', short: 'FR', flag: '🇫🇷' }),
+  Object.freeze({ code: 'id', name: 'Bahasa Indonesia', short: 'ID', flag: '🇮🇩' }),
+  Object.freeze({ code: 'pt_BR', name: 'Português (Brasil)', short: 'PT', flag: '🇧🇷' }),
+  Object.freeze({ code: 'ru', name: 'Русский', short: 'RU', flag: '🇷🇺' }),
+  Object.freeze({ code: 'tr', name: 'Türkçe', short: 'TR', flag: '🇹🇷' }),
+  Object.freeze({ code: 'hi', name: 'हिन्दी', short: 'HI', flag: '🇮🇳' }),
+  Object.freeze({ code: 'zh_CN', name: '简体中文', short: 'ZH', flag: '🇨🇳' }),
+  Object.freeze({ code: 'ja', name: '日本語', short: 'JA', flag: '🇯🇵' })
 ]);
 
 // Languages written from right to left.
@@ -208,7 +209,7 @@ function t(key, substitutions) {
 
 // Simple plural forms: KEY + "One" for 1, KEY + "Other" for all other numbers.
 // The count is always the first value ($1). More values can follow.
-//   tCount('jobCount', 5) → t('jobCountOther', [5]) → "5 jobs"
+//   tCount('reviewsCount', 5) → t('reviewsCountOther', [5]) → "5 reviews"
 function tCount(baseKey, count, moreValues) {
   const key = baseKey + (count === 1 ? 'One' : 'Other');
   return t(key, [count].concat(moreValues || []));

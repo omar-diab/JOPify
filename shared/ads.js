@@ -98,7 +98,10 @@ function chooseAd(ads, lastId, random) {
 
 // Picks one ad for this language, different from the last one, and remembers it.
 async function pickAd(lang) {
-  const ads = filterAds(await loadAds(), lang, todayStr());
+  // Without Premium (PREMIUM_ENABLED in premium.js), the Premium ad is never shown.
+  const ads = filterAds(await loadAds(), lang, todayStr()).filter(function (ad) {
+    return PREMIUM_ENABLED || ad.url !== PREMIUM_AD_URL;
+  });
   let lastId = null;
   try {
     lastId = (await chrome.storage.local.get(ADS_LAST_KEY))[ADS_LAST_KEY] || null;
@@ -144,7 +147,8 @@ function buildAdCard(ad, options) {
       }, ctaText);
 
   // The Premium ad already says "Go Premium", so it does not need a second link.
-  const remove = isPremiumAd
+  // Without Premium (PREMIUM_ENABLED), there is nothing to remove the ads with: no link.
+  const remove = isPremiumAd || !PREMIUM_ENABLED
     ? null
     : h('button', { type: 'button', class: 'ad-remove', onclick: options.onRemoveAds }, t('adRemoveAds'));
 
@@ -152,7 +156,7 @@ function buildAdCard(ad, options) {
 
   if (options.compact) {
     // One line is short, so "Remove ads" is only the ⭐ icon here (the full text is the tooltip).
-    const removeIcon = isPremiumAd
+    const removeIcon = isPremiumAd || !PREMIUM_ENABLED
       ? null
       : h('button', {
           type: 'button',
@@ -221,4 +225,118 @@ function showAds(container, options) {
       renderAd(container, options);
     }
   });
+}
+
+// ---------------------------------------------------------------------------
+// Rotation: the small card shows a new ad every minute
+// ---------------------------------------------------------------------------
+
+const AD_ROTATION_MS = 60 * 1000;
+
+// Shows a new ad in the container every minute, but only while the page is visible.
+function startAdRotation(container, options) {
+  setInterval(function () {
+    if (document.visibilityState === 'visible') {
+      renderAd(container, options);
+    }
+  }, AD_ROTATION_MS);
+}
+
+// ---------------------------------------------------------------------------
+// Spotlight: one big card in the center of the dashboard, every minute
+// ---------------------------------------------------------------------------
+// Honest by design: "Close" only closes it, and only the main button opens the sponsor.
+// To show it less often, change SPOTLIGHT_INTERVAL_MS (for example 30 * 60 * 1000 = 30 minutes).
+
+const SPOTLIGHT_INTERVAL_MS = 60 * 1000;
+const SPOTLIGHT_LAST_KEY = 'ads.spotlightAt';
+
+// True if the big card may be shown now (SPOTLIGHT_INTERVAL_MS after the last one).
+// Not on the very first visit (lastShownAt is null), so new users first see the extension.
+function spotlightIsDue(lastShownAt, now) {
+  if (typeof lastShownAt !== 'number') {
+    return false;
+  }
+  return now - lastShownAt >= SPOTLIGHT_INTERVAL_MS;
+}
+
+// Builds the inside of the big card with h() only.
+function buildSpotlight(ad, dialog, options) {
+  const isPremiumAd = ad.url === PREMIUM_AD_URL;
+  const isSponsored = ad.sponsored !== false;
+  const close = function () {
+    dialog.close();
+  };
+
+  const mainButton = isPremiumAd
+    ? h('button', {
+        type: 'button',
+        class: 'btn btn-primary spotlight-cta',
+        onclick: function () {
+          close();
+          options.onRemoveAds();
+        }
+      }, adText(ad, 'cta'))
+    : h('a', {
+        class: 'btn btn-primary spotlight-cta',
+        href: safeHref(ad.url),
+        target: '_blank',
+        rel: isSponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer',
+        onclick: close
+      }, adText(ad, 'cta'));
+
+  return h('div', { class: 'spotlight' },
+    h('button', { type: 'button', class: 'spotlight-x', 'aria-label': t('close'), title: t('close'), onclick: close }, '✕'),
+    h('span', { class: 'ad-label', text: t(isSponsored ? 'adSponsored' : 'adFromDeveloper') }),
+    ad.image ? h('img', { class: 'spotlight-image', src: chrome.runtime.getURL(ad.image), alt: '', width: 72, height: 72 }) : null,
+    h('h2', { id: 'spotlightTitle', class: 'spotlight-title', dir: 'auto', text: adText(ad, 'title') }),
+    adText(ad, 'text') ? h('p', { class: 'spotlight-text', dir: 'auto', text: adText(ad, 'text') }) : null,
+    h('div', { class: 'spotlight-actions' },
+      mainButton,
+      h('button', { type: 'button', class: 'btn', onclick: close }, t('close'))
+    )
+  );
+}
+
+// Opens the big card in the center if it is time (and never for Premium users).
+async function maybeShowSpotlight(dialog, options) {
+  if (await isPremium()) {
+    return false;
+  }
+  let lastShownAt = null;
+  try {
+    lastShownAt = (await chrome.storage.local.get(SPOTLIGHT_LAST_KEY))[SPOTLIGHT_LAST_KEY];
+  } catch (error) {
+    return false;
+  }
+  const now = Date.now();
+  if (!spotlightIsDue(lastShownAt, now)) {
+    if (typeof lastShownAt !== 'number') {
+      // First visit: start the clock without showing anything.
+      await chrome.storage.local.set({ [SPOTLIGHT_LAST_KEY]: now });
+    }
+    return false;
+  }
+  // Never on top of another window, and never while the user is typing.
+  const active = document.activeElement;
+  if (document.querySelector('dialog[open]') || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) {
+    return false;
+  }
+  const ad = await pickAd(I18n.lang);
+  if (!ad) {
+    return false;
+  }
+  await chrome.storage.local.set({ [SPOTLIGHT_LAST_KEY]: now });
+  dialog.replaceChildren(buildSpotlight(ad, dialog, options || {}));
+  dialog.showModal();
+  return true;
+}
+
+// Checks every few seconds if it is time for the big card (only while the page is visible).
+function startSpotlight(dialog, options) {
+  setInterval(function () {
+    if (document.visibilityState === 'visible') {
+      maybeShowSpotlight(dialog, options);
+    }
+  }, 5000);
 }

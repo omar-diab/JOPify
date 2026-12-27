@@ -16,6 +16,10 @@
 
 'use strict';
 
+// Premium is off in version 1: no "Go Premium" button, no "⭐ Premium" link in the popup,
+// no "Remove ads" links and no Premium ad. Set to true to bring all of it back.
+const PREMIUM_ENABLED = false;
+
 // 'test' while testing (test cards, no real money), 'live' for real payments.
 // Live mode has its own products: when you switch, also update the product ids below.
 const DODO_MODE = 'test';
@@ -25,10 +29,16 @@ const DODO_HOSTS = Object.freeze({
   live: Object.freeze({ api: 'https://live.dodopayments.com', checkout: 'https://checkout.dodopayments.com' })
 });
 
-// The plans. Keep the prices the same as the products in the Dodo dashboard.
+// The paid plans: two tiers (Pro and Max), each paid monthly or yearly. "Free" needs no entry.
+// Keep the prices the same as the products in the Dodo dashboard.
+// productId: null = the product is not in Dodo yet: the card shows "Coming soon".
+// TODO: the final prices (and the Max products) come later.
+const PREMIUM_TIERS = Object.freeze(['pro', 'max']);
+
 const PREMIUM_PLANS = Object.freeze([
   Object.freeze({
-    id: 'monthly',
+    id: 'pro-monthly',
+    tier: 'pro',
     productId: 'pdt_0NqVYdA38JTqzxHUrZPli',
     unitAmountCents: 499,
     currency: 'usd',
@@ -36,9 +46,28 @@ const PREMIUM_PLANS = Object.freeze([
     intervalCount: 1
   }),
   Object.freeze({
-    id: 'yearly',
+    id: 'pro-yearly',
+    tier: 'pro',
     productId: 'pdt_0NqVYvmMPs2PdlLS7bv37',
     unitAmountCents: 4999,
+    currency: 'usd',
+    interval: 'year',
+    intervalCount: 1
+  }),
+  Object.freeze({
+    id: 'max-monthly',
+    tier: 'max',
+    productId: null,
+    unitAmountCents: 999,
+    currency: 'usd',
+    interval: 'month',
+    intervalCount: 1
+  }),
+  Object.freeze({
+    id: 'max-yearly',
+    tier: 'max',
+    productId: null,
+    unitAmountCents: 9999,
     currency: 'usd',
     interval: 'year',
     intervalCount: 1
@@ -51,7 +80,7 @@ const LICENSE_KEY = 'license';
 const LICENSE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 // The name of this activation, shown in the Dodo dashboard.
-const ACTIVATION_NAME = 'Job Application Tracker (Chrome)';
+const ACTIVATION_NAME = 'JOPify (Chrome)';
 
 function dodoHosts() {
   return DODO_HOSTS[DODO_MODE];
@@ -209,11 +238,34 @@ function loadPlans() {
   return PREMIUM_PLANS;
 }
 
-// Opens the Dodo checkout page for a plan in a new tab.
+// The plan of a tier for a billing period: planFor('pro', 'year') → the Pro yearly plan, or null.
+function planFor(tier, interval) {
+  return PREMIUM_PLANS.find(function (plan) {
+    return plan.tier === tier && plan.interval === interval;
+  }) || null;
+}
+
+// How much cheaper yearly is than 12 monthly payments, in whole percent (Pro: $49.99 vs 12 × $4.99 → 17).
+// 0 when it is not cheaper or a price is missing.
+function yearlySavingPercent(monthly, yearly) {
+  if (!monthly || !yearly || monthly.unitAmountCents <= 0) {
+    return 0;
+  }
+  const fullYear = monthly.unitAmountCents * 12;
+  const percent = Math.round((1 - yearly.unitAmountCents / fullYear) * 100);
+  return percent > 0 ? percent : 0;
+}
+
+// Opens the Dodo checkout page for a plan in a new tab. Plans not in Dodo yet (productId: null) do nothing.
 async function openUpgrade(planId) {
   const plan = PREMIUM_PLANS.find(function (p) {
-    return p.id === planId;
-  }) || PREMIUM_PLANS[0];
+    return p.id === planId && p.productId;
+  }) || PREMIUM_PLANS.find(function (p) {
+    return p.productId;
+  });
+  if (!plan) {
+    return;
+  }
   const url = dodoHosts().checkout + '/buy/' + encodeURIComponent(plan.productId) + '?quantity=1';
   await chrome.tabs.create({ url: url });
 }

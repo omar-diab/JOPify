@@ -429,6 +429,13 @@ test('Ads: translated texts and "From the developer" label', function () {
   assertEqual(paid.querySelector('a').rel, 'noopener noreferrer sponsored');
 });
 
+test('Ads: big center card every minute, never on the first visit', function () {
+  const now = Date.now();
+  assertEqual(spotlightIsDue(null, now), false, 'first visit: no big card');
+  assertEqual(spotlightIsDue(now - 30 * 1000, now), false, '30 seconds: too early');
+  assertEqual(spotlightIsDue(now - 60 * 1000, now), true, '1 minute: show it');
+});
+
 test('Ads: language and end date filters', function () {
   const ads = [
     { id: 'all', title: 't', cta: 'c', url: 'https://example.com' },
@@ -455,6 +462,262 @@ test('Ads: never the same ad twice in a row', function () {
   }
   assertEqual(chooseAd([{ id: 'only' }], 'only').id, 'only', 'a single ad can repeat');
   assertEqual(chooseAd([], null), null, 'no ads');
+});
+
+// ---------------------------------------------------------------------------
+// shared/reviews.js
+// ---------------------------------------------------------------------------
+
+test('Reviews: site language and form link', function () {
+  assertEqual(reviewSiteLanguage('ar'), 'ar');
+  assertEqual(reviewSiteLanguage('tr'), 'tr');
+  assertEqual(reviewSiteLanguage('en_GB'), 'en');
+  assertEqual(reviewSiteLanguage('de'), 'en', 'not on the site → English');
+  assertEqual(reviewSiteLanguage(undefined), 'en');
+  assertEqual(reviewFormUrl('ar'), REVIEWS_SITE + '/ar/projects/job-application-tracker#reviews');
+  assertEqual(reviewFormUrl('ja'), REVIEWS_SITE + '/en/projects/job-application-tracker#reviews');
+});
+
+test('Reviews: initials (one letter for Arabic names)', function () {
+  assertEqual(reviewInitials('Ahmed Hassan'), 'AH');
+  assertEqual(reviewInitials('  maria  de la cruz '), 'MC', 'first and last name');
+  assertEqual(reviewInitials('Cher'), 'C');
+  assertEqual(reviewInitials('أحمد حسن'), 'أ', 'Arabic: only the first letter');
+  assertEqual(reviewInitials('Ömer Çelik'), 'ÖÇ');
+  assertEqual(reviewInitials(''), '?');
+});
+
+test('Reviews: which text to show, and when it is a translation', function () {
+  const review = { message: 'Original EN', locale: 'en', translations: { ar: 'نص عربي', tr: 'Türkçe metin' } };
+  assertEqual(pickReviewText(review, 'en').translated, false, 'same language → original');
+  assertEqual(pickReviewText(review, 'en_GB').text, 'Original EN', 'en_GB is English');
+  assertEqual(pickReviewText(review, 'ar').text, 'نص عربي');
+  assertEqual(pickReviewText(review, 'ar').translated, true);
+  assertEqual(pickReviewText(review, 'de').text, 'Original EN', 'no de, no en translation → original');
+  assertEqual(pickReviewText(review, 'de').translated, false);
+
+  const arabic = { message: 'رائعة', locale: 'ar', translations: { en: 'Great' } };
+  assertEqual(pickReviewText(arabic, 'fr').text, 'Great', 'falls back to the English translation');
+  assertEqual(pickReviewText(arabic, 'fr').lang, 'en');
+  assertEqual(pickReviewText(arabic, 'tr').text, 'Great', 'partial translations');
+  assertEqual(pickReviewText({ message: 'x', locale: 'tr' }, 'ar').text, 'x', 'no translations at all');
+});
+
+test('Reviews: only safe avatar addresses', function () {
+  assertEqual(reviewAvatarSrc('data:image/webp;base64,UklGRg=='), 'data:image/webp;base64,UklGRg==');
+  assertEqual(reviewAvatarSrc('https://example.com/a.png'), 'https://example.com/a.png');
+  assertEqual(reviewAvatarSrc('http://example.com/a.png'), null, 'plain http from another site');
+  assertEqual(reviewAvatarSrc('data:image/svg+xml;base64,PHN2Zz4='), null, 'no SVG');
+  assertEqual(reviewAvatarSrc('data:text/html;base64,PGI+'), null);
+  assertEqual(reviewAvatarSrc('javascript:alert(1)'), null);
+  assertEqual(reviewAvatarSrc(42), null);
+});
+
+test('Reviews: pages of reviews', function () {
+  assertEqual(JSON.stringify(reviewPage(7, 0, 3)), JSON.stringify({ page: 0, pages: 3, start: 0, end: 3 }));
+  assertEqual(JSON.stringify(reviewPage(7, 2, 3)), JSON.stringify({ page: 2, pages: 3, start: 6, end: 7 }), 'last page is shorter');
+  assertEqual(reviewPage(7, 9, 3).page, 2, 'too far → last page');
+  assertEqual(reviewPage(7, -1, 3).page, 0, 'negative → first page');
+  assertEqual(reviewPage(4, 2, 3).page, 1, 'fewer reviews than before → still a real page');
+  assertEqual(JSON.stringify(reviewPage(3, 0, 3)), JSON.stringify({ page: 0, pages: 1, start: 0, end: 3 }), 'exactly one page');
+  assertEqual(JSON.stringify(reviewPage(0, 0, 3)), JSON.stringify({ page: 0, pages: 1, start: 0, end: 0 }), 'no reviews');
+  assertEqual(reviewPage(5, NaN, 3).page, 0, 'broken page number');
+  assertEqual(reviewPage(5, 0, 0).pages, 5, 'broken page size → 1 per page');
+});
+
+test('Reviews: broken reviews are skipped, average is checked', function () {
+  const data = cleanReviewsResponse({
+    average: 4.5,
+    count: 9,
+    reviews: [
+      { id: 'a', name: 'A B', rating: 5, message: 'Good', locale: 'en' },
+      { id: 'b', name: 'C', rating: 4, message: 'Fine', locale: 'en', role: 42, translations: { ar: 7, tr: 'İyi' } },
+      { id: 'c', name: '', rating: 5, message: 'no name' },
+      { id: 'd', name: 'D', rating: 9, message: 'bad rating' },
+      { id: 'e', name: 'E', rating: 3, message: '   ' },
+      null
+    ]
+  });
+  assertEqual(data.count, 2, 'only the 2 good reviews');
+  assertEqual(data.average, 4.5);
+  assertEqual(data.reviews[1].role, '', 'a role that is not text is dropped');
+  assertEqual(JSON.stringify(data.reviews[1].translations), '{"tr":"İyi"}');
+  assertEqual(cleanReviewsResponse({ average: null, reviews: [] }).average, null, 'no reviews → no average');
+  assertEqual(cleanReviewsResponse({ average: null, reviews: [{ name: 'A', rating: 4, message: 'm' }] }).average, 4);
+  assertEqual(cleanReviewsResponse('<html>'), null, 'not JSON data');
+  assertEqual(cleanReviewsResponse({ reviews: 'x' }), null);
+});
+
+test('GitHub stars: count and 6-hour cache', function () {
+  assertEqual(cleanStarCount({ stargazers_count: 4 }), 4);
+  assertEqual(cleanStarCount({ stargazers_count: 0 }), 0);
+  assertEqual(cleanStarCount({ stargazers_count: '4' }), null, 'text is not a count');
+  assertEqual(cleanStarCount({ stargazers_count: -1 }), null);
+  assertEqual(cleanStarCount(null), null);
+
+  const now = Date.now();
+  const hour = 60 * 60 * 1000;
+  assertEqual(savedStarsAreFresh({ count: 4, checkedAt: now - hour }, now), true, '1 hour old');
+  assertEqual(savedStarsAreFresh({ count: 4, checkedAt: now - 7 * hour }, now), false, '7 hours old');
+  assertEqual(savedStarsAreFresh({ count: 4, checkedAt: now + hour }, now), false, 'from the future');
+  assertEqual(savedStarsAreFresh({ count: 'x', checkedAt: now }, now), false);
+  assertEqual(savedStarsAreFresh(null, now), false);
+});
+
+test('GitHub stars: asks GitHub only when needed, old count when offline', async function () {
+  const realFetch = window.fetch;
+  let calls = 0;
+  let answer = function () {
+    return new Response(JSON.stringify({ stargazers_count: 12 }), { status: 200 });
+  };
+  window.fetch = async function (url, options) {
+    calls++;
+    assertEqual(url, 'https://api.github.com/repos/' + GITHUB_REPO);
+    assertEqual(options.credentials, 'omit', 'no cookies');
+    return answer();
+  };
+  try {
+    await chrome.storage.local.remove(GITHUB_STARS_KEY);
+    assertEqual(await loadGithubStars(), 12, 'first time: from GitHub');
+    assertEqual(await loadGithubStars(), 12, 'second time: saved');
+    assertEqual(calls, 1, 'GitHub was asked only once');
+
+    // 7 hours later, offline: the old number is still shown.
+    await chrome.storage.local.set({ [GITHUB_STARS_KEY]: { count: 12, checkedAt: Date.now() - 7 * 60 * 60 * 1000 } });
+    answer = function () {
+      throw new TypeError('Failed to fetch');
+    };
+    assertEqual(await loadGithubStars(), 12, 'offline: old count');
+
+    // Offline and nothing saved: no number.
+    await chrome.storage.local.remove(GITHUB_STARS_KEY);
+    assertEqual(await loadGithubStars(), null, 'offline, nothing saved');
+  } finally {
+    window.fetch = realFetch;
+    await chrome.storage.local.remove(GITHUB_STARS_KEY);
+  }
+});
+
+test('GitHub stars: the button, with and without a count', function () {
+  const link = h('a', { id: 'githubStarsLink' });
+  const section = h('section', null, link, h('p', { id: 'reviewsSummary' }), h('a', { id: 'reviewsAddLink' }), h('ul', { id: 'reviewsList' }));
+  const saved = { section: Reviews.section, data: Reviews.data, stars: Reviews.stars };
+  try {
+    Reviews.section = section;
+    Reviews.data = null;
+    Reviews.stars = 4;
+    renderReviews();
+    assertEqual(link.href, GITHUB_REPO_URL);
+    assertEqual(link.querySelector('.btn-count').textContent, new Intl.NumberFormat(I18n.locale(), { notation: 'compact' }).format(4));
+
+    Reviews.stars = null;
+    renderReviews();
+    assertEqual(link.querySelector('.btn-count'), null, 'no count: the button alone');
+    assertEqual(link.href, GITHUB_REPO_URL);
+  } finally {
+    Reviews.section = saved.section;
+    Reviews.data = saved.data;
+    Reviews.stars = saved.stars;
+  }
+});
+
+test('Reviews: the add button shows the number of reviews', function () {
+  const add = h('a', { id: 'reviewsAddLink' });
+  const section = h('section', null, h('p', { id: 'reviewsSummary' }), add, h('ul', { id: 'reviewsList' }), h('nav', { id: 'reviewsPager' }));
+  const saved = { section: Reviews.section, data: Reviews.data };
+  try {
+    Reviews.section = section;
+    Reviews.data = null;
+    renderReviews();
+    assertEqual(add.querySelector('.btn-count'), null, 'offline: the button alone');
+    assertEqual(add.querySelector('.reviews-add-label').textContent, t('reviewsAdd'));
+
+    Reviews.data = cleanReviewsResponse({ average: 5, reviews: [{ id: 'a', name: 'A', rating: 5, message: 'Hi', locale: 'en' }, { id: 'b', name: 'B', rating: 5, message: 'Yo', locale: 'en' }] });
+    renderReviews();
+    assertEqual(add.querySelector('.btn-count').textContent, new Intl.NumberFormat(I18n.locale(), { notation: 'compact' }).format(2));
+    assertEqual(add.querySelector('.visually-hidden').textContent, ' (' + tCount('reviewsCount', 2) + ')');
+  } finally {
+    Reviews.section = saved.section;
+    Reviews.data = saved.data;
+  }
+});
+
+test('Reviews: pager with many reviews', function () {
+  const list = h('ul', { id: 'reviewsList' });
+  const pager = h('nav', { id: 'reviewsPager' });
+  const section = h('section', null, h('p', { id: 'reviewsSummary' }), h('a', { id: 'reviewsAddLink' }), list, pager);
+  const saved = { section: Reviews.section, data: Reviews.data, page: Reviews.page };
+  const many = [];
+  for (let i = 0; i < REVIEWS_PER_PAGE * 2 + 1; i++) {
+    many.push({ id: 'r' + i, name: 'Name ' + i, rating: 5, message: 'Text ' + i, locale: 'en' });
+  }
+  try {
+    Reviews.section = section;
+    Reviews.data = cleanReviewsResponse({ average: 5, reviews: many });
+    Reviews.page = 0;
+    renderReviews();
+    assertEqual(list.children.length, REVIEWS_PER_PAGE, 'one page of cards');
+    assertEqual(pager.hidden, false);
+    const [prev, next] = pager.querySelectorAll('button');
+    assertEqual(prev.disabled, true, 'first page: no previous');
+    assertEqual(next.disabled, false);
+
+    // The buttons are drawn again after each click, so find "next" again each time.
+    next.click();
+    pager.querySelector('[data-step="1"]').click();
+    assertEqual(Reviews.page, 2, 'last page');
+    assertEqual(list.children.length, 1, 'the last page has the rest');
+    assertEqual(list.querySelector('.review-text').textContent, 'Text ' + (REVIEWS_PER_PAGE * 2));
+    assertEqual(pager.querySelector('[data-step="1"]').disabled, true, 'last page: no next');
+    assertEqual(pager.querySelector('.reviews-page').getAttribute('aria-label'), t('reviewsPageOf', [3, 3]));
+
+    // Fewer reviews later: the page stays real, and one page has no pager.
+    Reviews.data = cleanReviewsResponse({ average: 5, reviews: many.slice(0, 2) });
+    renderReviews();
+    assertEqual(Reviews.page, 0);
+    assertEqual(list.children.length, 2);
+    assertEqual(pager.hidden, true, 'one page: no pager');
+  } finally {
+    Reviews.section = saved.section;
+    Reviews.data = saved.data;
+    Reviews.page = saved.page;
+  }
+});
+
+test('Reviews: text from the public is never read as HTML', function () {
+  const section = h('section', null,
+    h('p', { id: 'reviewsSummary' }),
+    h('a', { id: 'reviewsAddLink' }),
+    h('ul', { id: 'reviewsList' }),
+    h('nav', { id: 'reviewsPager' })
+  );
+  const saved = { section: Reviews.section, data: Reviews.data };
+  Reviews.section = section;
+  Reviews.data = cleanReviewsResponse({
+    average: 5,
+    reviews: [{ id: 'x', name: '<img src=x onerror=alert(1)>', role: '<b>r</b>', rating: 5, message: '<script>alert(1)</script>', locale: 'en' }]
+  });
+  try {
+    renderReviews();
+    const list = section.querySelector('#reviewsList');
+    assertEqual(list.hidden, false);
+    assertEqual(list.querySelectorAll('script, b, img[onerror]').length, 0, 'no elements from the review text');
+    assertEqual(list.querySelector('.review-text').textContent, '<script>alert(1)</script>');
+    assertEqual(list.querySelector('.review-author').textContent, '<img src=x onerror=alert(1)>');
+    assertEqual(list.querySelector('.review-role').textContent, '<b>r</b>');
+    assertEqual(list.querySelector('.review-text').getAttribute('dir'), 'auto');
+    assertEqual(section.querySelector('#reviewsAddLink').href.endsWith('#reviews'), true);
+
+    // Offline: no list, but the link is still there.
+    Reviews.data = null;
+    renderReviews();
+    assertEqual(list.hidden, true);
+    assertEqual(section.querySelector('#reviewsSummary').hidden, true);
+    assertEqual(section.querySelector('#reviewsAddLink').href.endsWith('#reviews'), true);
+  } finally {
+    Reviews.section = saved.section;
+    Reviews.data = saved.data;
+  }
 });
 
 // ---------------------------------------------------------------------------

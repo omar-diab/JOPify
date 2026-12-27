@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="extName">Job Application Tracker</title>
+  <title>JOPify</title>
   <link rel="icon" href="../icons/icon16.png">
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="dashboard.css">
@@ -13,61 +13,76 @@
     <div class="topbar-inner">
       <img class="logo" src="../icons/icon48.png" alt="" width="36" height="36">
       <div class="brand">
-        <h1 data-i18n="extName">Job Application Tracker</h1>
-        <p id="totalCount" class="total-count"></p>
+        <h1 class="brand-name">JOPify</h1>
       </div>
       <div class="topbar-actions">
         <button type="button" id="premiumBtn" class="btn premium-btn" hidden></button>
         <select id="languageSelect" class="language-select" aria-label="Language" data-i18n-aria="languageLabel"></select>
-        <button type="button" id="exportBtn" class="btn" data-i18n="exportCsv">Export CSV</button>
-        <button type="button" id="addBtn" class="btn btn-primary" data-i18n="addJob">+ Add job</button>
       </div>
     </div>
   </header>
 
   <main class="page">
-    <section class="toolbar" aria-label="Filter and sort" data-i18n-aria="toolbarLabel">
-      <div id="filters" class="filters" role="group" aria-label="Filter by status" data-i18n-aria="filtersLabel"></div>
-      <div class="toolbar-controls">
-        <input id="search" type="search" dir="auto" placeholder="Search title, company, location, notes" aria-label="Search jobs" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchLabel" autocomplete="off">
-        <select id="sort" aria-label="Sort jobs" data-i18n-aria="sortLabel">
-          <option value="saved-desc" data-i18n="sortSavedDesc">Newest saved</option>
-          <option value="saved-asc" data-i18n="sortSavedAsc">Oldest saved</option>
-          <option value="applied-desc" data-i18n="sortAppliedDesc">Recently applied</option>
-          <option value="updated-desc" data-i18n="sortUpdatedDesc">Recently updated</option>
-          <option value="company-asc" data-i18n="sortCompanyAsc">Company A–Z</option>
-          <option value="title-asc" data-i18n="sortTitleAsc">Title A–Z</option>
-          <option value="status" data-i18n="sortStatus">Status</option>
-        </select>
+    <!-- Two columns on wide screens: the jobs (9 of 12) and the reviews panel (3 of 12).
+         CSS grid follows the page direction, so in Arabic the panel is on the left. -->
+    <div class="page-main">
+      <!-- Row 1: search, sort, Export CSV and Add job. Row 2: the filter chips, right above the table. -->
+      <section class="toolbar" aria-label="Filter and sort" data-i18n-aria="toolbarLabel">
+        <div class="toolbar-controls">
+          <input id="search" type="search" dir="auto" placeholder="Search title, company, location, notes" aria-label="Search jobs" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchLabel" autocomplete="off">
+          <select id="sort" aria-label="Sort jobs" data-i18n-aria="sortLabel">
+            <option value="saved-desc" data-i18n="sortSavedDesc">Newest saved</option>
+            <option value="saved-asc" data-i18n="sortSavedAsc">Oldest saved</option>
+            <option value="applied-desc" data-i18n="sortAppliedDesc">Recently applied</option>
+            <option value="updated-desc" data-i18n="sortUpdatedDesc">Recently updated</option>
+            <option value="company-asc" data-i18n="sortCompanyAsc">Company A–Z</option>
+            <option value="title-asc" data-i18n="sortTitleAsc">Title A–Z</option>
+            <option value="status" data-i18n="sortStatus">Status</option>
+          </select>
+          <button type="button" id="exportBtn" class="btn btn-icon icon-download export-btn" data-i18n="exportCsv">Export CSV</button>
+          <button type="button" id="addBtn" class="btn btn-primary" data-i18n="addJob">+ Add job</button>
+        </div>
+        <div id="filters" class="filters" role="group" aria-label="Filter by status" data-i18n-aria="filtersLabel"></div>
+      </section>
+
+      <div id="tableWrap" class="table-wrap">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-title" data-i18n="colTitle">Title</th>
+              <th scope="col" data-i18n="colCompany">Company</th>
+              <th scope="col" data-i18n="colLocation">Location</th>
+              <th scope="col" data-i18n="colStatus">Status</th>
+              <th scope="col" data-i18n="colSaved">Saved</th>
+              <th scope="col" data-i18n="colApplied">Applied</th>
+              <th scope="col" class="col-actions"><span class="visually-hidden" data-i18n="colActions">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="jobsBody"></tbody>
+        </table>
       </div>
-    </section>
 
-    <div id="followUpBanner" class="banner" role="status" hidden></div>
-
-    <!-- One sponsored card for free users. dashboard.js moves it into the empty state when the list is empty. -->
-    <div id="adSlot" class="ad-slot" hidden></div>
-
-    <div id="tableWrap" class="table-wrap">
-      <table class="jobs-table">
-        <thead>
-          <tr>
-            <th scope="col" class="col-title" data-i18n="colTitle">Title</th>
-            <th scope="col" data-i18n="colCompany">Company</th>
-            <th scope="col" data-i18n="colLocation">Location</th>
-            <th scope="col" data-i18n="colStatus">Status</th>
-            <th scope="col" data-i18n="colSaved">Saved</th>
-            <th scope="col" data-i18n="colApplied">Applied</th>
-            <th scope="col" class="col-actions"><span class="visually-hidden" data-i18n="colActions">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody id="jobsBody"></tbody>
-      </table>
+      <div id="emptyState" class="empty-state" hidden>
+        <h2 id="emptyTitle"></h2>
+        <p id="emptyText"></p>
+      </div>
     </div>
 
-    <div id="emptyState" class="empty-state" hidden>
-      <h2 id="emptyTitle"></h2>
-      <p id="emptyText"></p>
-    </div>
+    <!-- User reviews from the developer's site (shared/reviews.js). The list is filled with h() only. -->
+    <aside id="reviews" class="reviews" aria-labelledby="reviewsTitle" hidden>
+      <div class="reviews-head">
+        <div class="reviews-heading">
+          <h2 id="reviewsTitle" class="reviews-title" data-i18n="reviewsTitle">Reviews</h2>
+          <p id="reviewsSummary" class="reviews-summary" hidden></p>
+        </div>
+        <div class="reviews-actions">
+          <a id="githubStarsLink" class="btn btn-sm github-stars" target="_blank" rel="noopener noreferrer" data-i18n="starCta">★ Star on GitHub</a>
+          <a id="reviewsAddLink" class="btn btn-sm reviews-add" target="_blank" rel="noopener noreferrer" data-i18n="reviewsAdd">Add your opinion</a>
+        </div>
+      </div>
+      <ul id="reviewsList" class="reviews-list" hidden></ul>
+      <nav id="reviewsPager" class="reviews-pager" aria-label="Reviews" data-i18n-aria="reviewsTitle" hidden></nav>
+    </aside>
   </main>
 
   <dialog id="jobDialog" class="job-dialog" aria-labelledby="dialogTitle">
@@ -118,6 +133,45 @@
     </form>
   </dialog>
 
+  <!-- "View": all the details of one job, read only (dashboard.js openViewer()). Filled with h() only. -->
+  <dialog id="viewDialog" class="job-dialog" aria-labelledby="viewTitle">
+    <div class="view-content">
+      <h2 id="viewTitle" class="dialog-title" dir="auto"></h2>
+      <dl id="viewFields" class="view-fields"></dl>
+      <div class="dialog-actions">
+        <button type="button" id="viewCloseBtn" class="btn" data-i18n="close">Close</button>
+        <button type="button" id="viewEditBtn" class="btn btn-primary" data-i18n="edit">Edit</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- "Are you sure?" before deleting a job (dashboard.js askDelete()). Cancel has the focus, so Enter never deletes by mistake. -->
+  <dialog id="confirmDialog" class="job-dialog confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <form method="dialog" class="confirm-content">
+      <div class="confirm-icon" aria-hidden="true"></div>
+      <h2 id="confirmTitle" class="dialog-title" dir="auto"></h2>
+      <p id="confirmText" class="confirm-text" data-i18n="confirmDeleteText">This can't be undone.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" id="confirmCancelBtn" class="btn" data-i18n="cancel">Cancel</button>
+        <button type="submit" value="yes" id="confirmYesBtn" class="btn btn-primary danger" data-i18n="confirmDeleteYes">Yes, delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The animated "Saved" / "Deleted" message in the center of the screen (dashboard.js showDone()).
+       A popover, so it shows above everything, and it does not take the keyboard focus. -->
+  <div id="donePopup" class="done-popup" popover="manual" role="status" aria-live="polite">
+    <svg class="done-icon" viewBox="0 0 52 52" aria-hidden="true">
+      <circle class="done-circle" cx="26" cy="26" r="23"/>
+      <path class="done-mark done-check" d="M15 27l7 7 15-16"/>
+      <path class="done-mark done-trash" d="M16 18h20M22 18v-3h8v3M19 18l1.5 19h11L33 18M24 23v9M28 23v9"/>
+    </svg>
+    <p id="doneText" class="done-text"></p>
+  </div>
+
+  <!-- Big sponsored card in the center (shared/ads.js), every minute. -->
+  <dialog id="spotlightDialog" class="job-dialog spotlight-dialog" aria-labelledby="spotlightTitle"></dialog>
+
   <dialog id="premiumDialog" class="job-dialog premium-dialog" aria-labelledby="premiumTitle">
     <div class="premium-content">
       <h2 id="premiumTitle" class="dialog-title" data-i18n="premiumTitle">⭐ Premium</h2>
@@ -132,6 +186,7 @@
   <script src="../shared/core.js"></script>
   <script src="../shared/premium.js"></script>
   <script src="../shared/ads.js"></script>
+  <script src="../shared/reviews.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>
