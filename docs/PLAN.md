@@ -54,8 +54,8 @@ Mark a task done with `[x]` when it is finished.
 - [ ] Windows does not draw flag emojis (it shows letters like "GB"). Switch to small flag images?
 - [ ] Teal for "Saved" is close to green ("Offer"). Keep it, or use yellow or pink?
 - [ ] Store name: keep "JOPify – Job Application Tracker", or only "JOPify"?
-- [ ] Rename the GitHub repo (`Job-Application-Tracker`) to JOPify? If yes, update every link.
-- [ ] The store screenshots in `docs/store/` still show the old name. Take new ones before publishing.
+- [x] The GitHub repo is now `omar-diab/JOPify` (renamed 27 December). All links in the code and docs point there.
+- [x] New store screenshots and a promo tile are in `docs/store/` (27 December). `docs/store/LISTING.md` has the store description to paste.
 
 ---
 

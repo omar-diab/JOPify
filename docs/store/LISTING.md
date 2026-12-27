@@ -42,5 +42,5 @@ PRIVATE BY DESIGN
 FREE, WITH NO ADS
 JOPify is free and has no ads. Inside the extension, a small card may ask you to star the project on GitHub or write a review. It never shows on the websites you visit, and once you click it, it does not ask again.
 
-Open source: https://github.com/omar-diab/Job-Application-Tracker
+Open source: https://github.com/omar-diab/JOPify
 ```

@@ -6,7 +6,7 @@ Thank you for helping! Bug reports, ideas and pull requests are all welcome.
 
 ## Versions and branches
 
-- **Released versions** are on the [Releases](https://github.com/omar-diab/Job-Application-Tracker/releases) page. Each release has a zip with only the extension files (built by `.github/workflows/release.yml` when a tag like `v1.0.0` is pushed).
+- **Released versions** are on the [Releases](https://github.com/omar-diab/JOPify/releases) page. Each release has a zip with only the extension files (built by `.github/workflows/release.yml` when a tag like `v1.0.0` is pushed).
 - **`main`** is the development version. It can contain work that is not released yet.
 
 ## How it works

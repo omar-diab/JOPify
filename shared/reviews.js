@@ -27,7 +27,7 @@ const REVIEWS_SITE = 'https://omardiab.vercel.app';
 const REVIEWS_PROJECT = 'job-application-tracker';
 
 // The GitHub repository. Its star count is shown next to "Add your opinion".
-const GITHUB_REPO = 'omar-diab/Job-Application-Tracker';
+const GITHUB_REPO = 'omar-diab/JOPify';
 const GITHUB_REPO_URL = 'https://github.com/' + GITHUB_REPO;
 
 // The star count is saved on this computer: { count, checkedAt }.

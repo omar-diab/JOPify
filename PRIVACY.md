@@ -49,7 +49,7 @@ The dashboard shows reviews that other users wrote about the extension. They com
 
 Next to the reviews, the dashboard shows how many stars the project has on GitHub.
 
-- The extension gets this number from GitHub's public API with one simple request: `GET https://api.github.com/repos/omar-diab/Job-Application-Tracker`. It sends **no user data, no ids and no cookies**. Like every browser request, it reaches GitHub with your IP address. See the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- The extension gets this number from GitHub's public API with one simple request: `GET https://api.github.com/repos/omar-diab/JOPify`. It sends **no user data, no ids and no cookies**. Like every browser request, it reaches GitHub with your IP address. See the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - The number is saved on your computer and asked again **at most every 6 hours**.
 - Clicking the button opens the project's GitHub page in a new tab.
 

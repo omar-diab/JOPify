@@ -141,7 +141,7 @@ English, English (UK), العربية, Deutsch, Español, Français, Bahasa Indo
 ---
 
 <p align="center">
-  <a href="https://github.com/omar-diab/Job-Application-Tracker/issues/new/choose">Besoin d'aide ou un problème ?</a> ·
+  <a href="https://github.com/omar-diab/JOPify/issues/new/choose">Besoin d'aide ou un problème ?</a> ·
   <a href="../PRIVACY.md">Confidentialité</a> ·
   <a href="../CONTRIBUTING.md">Pour les développeurs</a> ·
   <a href="../LICENSE">Licence MIT</a>
