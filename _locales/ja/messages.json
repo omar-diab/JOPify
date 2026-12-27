@@ -635,6 +635,18 @@
     "message": "★ GitHub でスター",
     "description": "Button of the GitHub star card. Keep \"GitHub\" and the ★."
   },
+  "rateTitle": {
+    "message": "JOPify は気に入りましたか？",
+    "description": "Title of the card that asks users to review the extension on the Chrome Web Store. Keep \"JOPify\"."
+  },
+  "rateText": {
+    "message": "Chrome ウェブストアに短いレビューを書くと、ほかの求職者が見つけやすくなります。",
+    "description": "Text of the review card. Use the official local name of the Chrome Web Store."
+  },
+  "rateCta": {
+    "message": "★ レビューを書く",
+    "description": "Button of the review card. Keep the ★."
+  },
   "reviewsTitle": {
     "message": "レビュー",
     "description": "Title of the reviews section in the dashboard."

@@ -46,6 +46,7 @@ job-application-tracker/
 │   ├── test-extractor.html/.js  Tests for extractor.js
 │   ├── check-locales.js     Checks all translations (node tools/check-locales.js)
 │   └── check-ads.js         Checks shared/ads.json (node tools/check-ads.js)
+├── readmes/                 The README in 11 more languages (README.ar.md, README.de.md, ...)
 ├── docs/screenshots/        Images for the README
 └── docs/store/              Chrome Web Store screenshots (1280×800)
 ```
@@ -105,7 +106,7 @@ All page reading happens in **`shared/extractor.js`**, in the function `extractJ
    - Use `firstText([...])` with a **list** of selectors, newest first, so older page versions still work.
    - Set `result.method` to a short name for the site.
 4. **Add a test** in `tools/test-extractor.js`: a small fake page with the same HTML structure, and the expected result.
-5. **Update the "Supported sites" table** in `README.md` and `README.ar.md`.
+5. **Update the "Supported sites" table** in `README.md` and the translations in `readmes/`.
 
 ### Fix a LinkedIn or Indeed selector
 

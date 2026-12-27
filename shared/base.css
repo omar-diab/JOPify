@@ -12,11 +12,11 @@
   --border: #e2e8f0;
   --text: #0f172a;
   --muted: #64748b;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
+  --primary: #2563eb;       /* Ocean blue, the brand color (matches the logo) */
+  --primary-hover: #1d4ed8;
   --primary-text: #ffffff;
   --danger: #dc2626;
-  --focus: #6366f1;
+  --focus: #0ea5e9;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.06);
   --radius: 10px;
 
@@ -46,11 +46,11 @@
     --border: #2b3040;
     --text: #e5e7eb;
     --muted: #9ca3af;
-    --primary: #6366f1;
-    --primary-hover: #818cf8;
+    --primary: #2563eb;
+    --primary-hover: #3b82f6;
     --primary-text: #ffffff;
     --danger: #f87171;
-    --focus: #818cf8;
+    --focus: #38bdf8;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
 
     --status-saved-bg: rgba(20, 184, 166, 0.18);  /* teal */

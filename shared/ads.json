@@ -25,5 +25,14 @@
     "url": "https://github.com/omar-diab/Job-Application-Tracker",
     "image": "icons/ads/star.svg",
     "sponsored": false
+  },
+  {
+    "id": "store-review",
+    "titleKey": "rateTitle",
+    "textKey": "rateText",
+    "ctaKey": "rateCta",
+    "url": "https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee/reviews",
+    "image": "icons/ads/review.svg",
+    "sponsored": false
   }
 ]

@@ -13,6 +13,6 @@
 - [ ] No `innerHTML` (or `outerHTML`, `insertAdjacentHTML`) with user or page text.
 - [ ] `tools/test-core.html` and `tools/test-extractor.html` are all green.
 - [ ] `extractJobInfo` is still self-contained (if I changed `shared/extractor.js`).
-- [ ] I updated `README.md`, `README.ar.md` or `CHANGELOG.md` if needed.
+- [ ] I updated `README.md`, the files in `readmes/` or `CHANGELOG.md` if needed.
 
 ## Screenshots (if the interface changed)

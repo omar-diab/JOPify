@@ -427,13 +427,18 @@ test('Ads: translated texts and "From the developer" label', function () {
   const paid = buildAdCard({ id: 'paid', title: 'Paid', cta: 'Go', url: 'https://example.com' }, {});
   assertEqual(paid.querySelector('.ad-label').textContent, t('adSponsored'), 'paid ads say Sponsored');
   assertEqual(paid.querySelector('a').rel, 'noopener noreferrer sponsored');
+
+  // The one-line popup card: our own cards skip the label to make room, paid ads keep it.
+  assertEqual(buildAdCard(own, { compact: true }).querySelector('.ad-label'), null, 'compact own card: no label');
+  assertEqual(buildAdCard({ id: 'paid', title: 'Paid', cta: 'Go', url: 'https://example.com' }, { compact: true })
+    .querySelector('.ad-label').textContent, t('adSponsored'), 'compact paid ad: Sponsored');
 });
 
-test('Ads: big center card every minute, never on the first visit', function () {
+test('Ads: big center card every 30 seconds, never on the first visit', function () {
   const now = Date.now();
   assertEqual(spotlightIsDue(null, now), false, 'first visit: no big card');
-  assertEqual(spotlightIsDue(now - 30 * 1000, now), false, '30 seconds: too early');
-  assertEqual(spotlightIsDue(now - 60 * 1000, now), true, '1 minute: show it');
+  assertEqual(spotlightIsDue(now - 10 * 1000, now), false, '10 seconds: too early');
+  assertEqual(spotlightIsDue(now - 30 * 1000, now), true, '30 seconds: show it');
 });
 
 test('Ads: language and end date filters', function () {
@@ -462,6 +467,18 @@ test('Ads: never the same ad twice in a row', function () {
   }
   assertEqual(chooseAd([{ id: 'only' }], 'only').id, 'only', 'a single ad can repeat');
   assertEqual(chooseAd([], null), null, 'no ads');
+});
+
+test('Ads: our own cards are not shown again after a click', function () {
+  const ids = function (list) {
+    return list.map(function (ad) {
+      return ad.id;
+    }).join(',');
+  };
+  const ownAndSponsored = [{ id: 'star', sponsored: false }, { id: 'review', sponsored: false }, { id: 'paid' }];
+  assertEqual(ids(removeClickedAds(ownAndSponsored, ['star'])), 'review,paid', 'a clicked own card is not shown again');
+  assertEqual(ids(removeClickedAds(ownAndSponsored, ['paid'])), 'star,review,paid', 'sponsored ads stay after a click');
+  assertEqual(ids(removeClickedAds(ownAndSponsored, null)), 'star,review,paid', 'nothing clicked yet');
 });
 
 // ---------------------------------------------------------------------------

@@ -17,6 +17,10 @@ const ADS_FILE = 'shared/ads.json';
 // The id of the last ad shown, so the next one is different. Saved only on this computer.
 const ADS_LAST_KEY = 'ads.lastShown';
 
+// The ids of our own cards ("sponsored": false) that the user already clicked,
+// like "Star on GitHub" or "Write a review". We do not ask again. Saved only on this computer.
+const ADS_CLICKED_KEY = 'ads.clicked';
+
 // An ad with this url opens the Premium window instead of a website.
 const PREMIUM_AD_URL = '#premium';
 
@@ -96,12 +100,46 @@ function chooseAd(ads, lastId, random) {
   return choices[Math.min(choices.length - 1, Math.floor(value * choices.length))];
 }
 
+// Removes our own cards that the user already clicked. Sponsored ads always stay.
+function removeClickedAds(ads, clickedIds) {
+  const clicked = Array.isArray(clickedIds) ? clickedIds : [];
+  return ads.filter(function (ad) {
+    return ad.sponsored !== false || !clicked.includes(ad.id);
+  });
+}
+
+async function getClickedAdIds() {
+  try {
+    const saved = (await chrome.storage.local.get(ADS_CLICKED_KEY))[ADS_CLICKED_KEY];
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+// Called when the user clicks the button of one of our own cards: we will not show it again.
+async function rememberAdClick(ad) {
+  if (ad.sponsored !== false) {
+    return;
+  }
+  const clicked = await getClickedAdIds();
+  if (!clicked.includes(ad.id)) {
+    clicked.push(ad.id);
+    try {
+      await chrome.storage.local.set({ [ADS_CLICKED_KEY]: clicked });
+    } catch (error) {
+      // Not important: the card may just be shown again.
+    }
+  }
+}
+
 // Picks one ad for this language, different from the last one, and remembers it.
 async function pickAd(lang) {
   // Without Premium (PREMIUM_ENABLED in premium.js), the Premium ad is never shown.
-  const ads = filterAds(await loadAds(), lang, todayStr()).filter(function (ad) {
-    return PREMIUM_ENABLED || ad.url !== PREMIUM_AD_URL;
-  });
+  const ads = removeClickedAds(filterAds(await loadAds(), lang, todayStr()), await getClickedAdIds())
+    .filter(function (ad) {
+      return PREMIUM_ENABLED || ad.url !== PREMIUM_AD_URL;
+    });
   let lastId = null;
   try {
     lastId = (await chrome.storage.local.get(ADS_LAST_KEY))[ADS_LAST_KEY] || null;
@@ -143,7 +181,10 @@ function buildAdCard(ad, options) {
         class: 'ad-cta',
         href: safeHref(ad.url),
         target: '_blank',
-        rel: isSponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer'
+        rel: isSponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer',
+        onclick: function () {
+          rememberAdClick(ad);
+        }
       }, ctaText);
 
   // The Premium ad already says "Go Premium", so it does not need a second link.
@@ -165,8 +206,10 @@ function buildAdCard(ad, options) {
           'aria-label': t('adRemoveAds'),
           onclick: options.onRemoveAds
         }, '⭐');
+    // One line has little room: our own cards skip the label so the title fits.
+    // Paid ads always keep "Sponsored" (Chrome Web Store rule).
     return h('aside', { class: 'ad-card ad-compact', 'aria-label': labelText },
-      label,
+      isSponsored ? label : null,
       h('span', { class: 'ad-title', dir: 'auto', title: title, text: title }),
       cta,
       removeIcon
@@ -243,12 +286,13 @@ function startAdRotation(container, options) {
 }
 
 // ---------------------------------------------------------------------------
-// Spotlight: one big card in the center of the dashboard, every minute
+// Spotlight: one big card in the center of the dashboard, every 30 seconds
 // ---------------------------------------------------------------------------
-// Honest by design: "Close" only closes it, and only the main button opens the sponsor.
-// To show it less often, change SPOTLIGHT_INTERVAL_MS (for example 30 * 60 * 1000 = 30 minutes).
+// Honest by design: "Close" only closes it, and only the main button opens the link.
+// To change how often it shows, change SPOTLIGHT_INTERVAL_MS (for example 60 * 60 * 1000 = 1 hour).
+// A card the user clicked is not shown again (see rememberAdClick).
 
-const SPOTLIGHT_INTERVAL_MS = 60 * 1000;
+const SPOTLIGHT_INTERVAL_MS = 30 * 1000;
 const SPOTLIGHT_LAST_KEY = 'ads.spotlightAt';
 
 // True if the big card may be shown now (SPOTLIGHT_INTERVAL_MS after the last one).
@@ -282,7 +326,10 @@ function buildSpotlight(ad, dialog, options) {
         href: safeHref(ad.url),
         target: '_blank',
         rel: isSponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer',
-        onclick: close
+        onclick: function () {
+          rememberAdClick(ad);
+          close();
+        }
       }, adText(ad, 'cta'));
 
   return h('div', { class: 'spotlight' },

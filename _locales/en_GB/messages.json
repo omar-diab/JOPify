@@ -635,6 +635,18 @@
     "message": "★ Star on GitHub",
     "description": "Button of the GitHub star card. Keep \"GitHub\" and the ★."
   },
+  "rateTitle": {
+    "message": "Do you like JOPify?",
+    "description": "Title of the card that asks users to review the extension on the Chrome Web Store. Keep \"JOPify\"."
+  },
+  "rateText": {
+    "message": "A short review on the Chrome Web Store helps other job seekers find it.",
+    "description": "Text of the review card. Use the official local name of the Chrome Web Store."
+  },
+  "rateCta": {
+    "message": "★ Write a review",
+    "description": "Button of the review card. Keep the ★."
+  },
   "reviewsTitle": {
     "message": "Reviews",
     "description": "Title of the reviews section in the dashboard."

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- JOPify logo: a work ID badge. Colors: Ocean blue #0ea5e9 to #2563eb, ink #1d4ed8. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <path d="M56 8h16v26H56z" fill="#fff" fill-opacity=".55"/>
+  <rect x="30" y="28" width="68" height="86" rx="11" fill="#fff"/>
+  <rect x="52" y="36" width="24" height="7" rx="3.5" fill="#1d4ed8" fill-opacity=".35"/>
+  <circle cx="64" cy="66" r="16" fill="#1d4ed8"/>
+  <path d="M42 106a22 16 0 0 1 44 0z" fill="#1d4ed8"/>
+  <circle cx="58" cy="63" r="3" fill="#fff"/>
+  <circle cx="70" cy="63" r="3" fill="#fff"/>
+  <path d="M57 71q7 6 14 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

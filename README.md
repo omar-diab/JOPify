@@ -1,4 +1,4 @@
-**English** | [العربية](README.ar.md)
+**English** · [العربية](readmes/README.ar.md) · [Deutsch](readmes/README.de.md) · [Español](readmes/README.es.md) · [Français](readmes/README.fr.md) · [हिन्दी](readmes/README.hi.md) · [Bahasa Indonesia](readmes/README.id.md) · [日本語](readmes/README.ja.md) · [Português (Brasil)](readmes/README.pt-BR.md) · [Русский](readmes/README.ru.md) · [Türkçe](readmes/README.tr.md) · [简体中文](readmes/README.zh-CN.md)
 
 <p align="center">
   <img src="icons/icon128.png" width="110" height="110" alt="JOPify">
@@ -16,13 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/chrome-web-store/v/jicanlgigidhbdialoaadiedbojoclee?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=4f46e5" alt="Chrome Web Store version"></a>
+  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/chrome-web-store/v/jicanlgigidhbdialoaadiedbojoclee?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=2563eb" alt="Chrome Web Store version"></a>
   <img src="https://img.shields.io/badge/price-free-16a34a?style=for-the-badge" alt="Free">
   <img src="https://img.shields.io/badge/languages-13-0ea5e9?style=for-the-badge" alt="13 languages">
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="Add to Chrome — it's free"></a>
+  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="Add to Chrome — it's free"></a>
 </p>
 
 <p align="center">
@@ -73,10 +73,10 @@ You apply to 20, 50, 100 jobs. Links are lost in tabs, statuses live in your hea
 <table>
   <tr>
     <td width="50%" align="center"><img src="docs/store/2-popup.png" alt="Save any job in one click"><br><sub><b>Save any job in one click</b></sub></td>
-    <td width="50%" align="center"><img src="docs/store/3-dark-mode.png" alt="Dark mode"><br><sub><b>Beautiful in dark mode</b></sub></td>
+    <td width="50%" align="center"><img src="docs/store/3-dark-mode.png" alt="Beautiful in dark mode"><br><sub><b>Beautiful in dark mode</b></sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/store/4-arabic.png" width="640" alt="Arabic, right to left"><br><sub><b>Speaks your language — العربية, Türkçe, Español, Deutsch, Français and more</b></sub></td>
+    <td colspan="2" align="center"><img src="docs/store/4-arabic.png" width="640" alt="Speaks your language — العربية, Türkçe, Español, Deutsch, Français and more"><br><sub><b>Speaks your language — العربية, Türkçe, Español, Deutsch, Français and more</b></sub></td>
   </tr>
 </table>
 
@@ -99,7 +99,7 @@ If a site can't be read, you can still save the job and fill in the details your
 <details>
 <summary><b>Is it free?</b></summary>
 
-Yes. JOPify is free. It shows one small card marked "Sponsored" inside the extension — never on the websites you visit.
+Yes. JOPify is free, with no ads. Inside the extension, a small card may ask you to star the project on GitHub or write a review. It never shows on the websites you visit, and once you click it, it does not ask again.
 </details>
 
 <details>
@@ -123,7 +123,7 @@ Yes. Click <b>Export CSV</b> in the dashboard. The file opens correctly in Excel
 <details>
 <summary><b>Which languages are available?</b></summary>
 
-English, English (UK), العربية, Deutsch, Español, Français, Bahasa Indonesia, Português (Brasil), Русский, Türkçe, हिन्दी, 简体中文 and 日本語.
+English, English (UK), العربية, Deutsch, Español, Français, Bahasa Indonesia, Português (Brasil), Русский, Türkçe, हिन्दी, 简体中文, 日本語.
 </details>
 
 ## 📦 Get it
@@ -131,7 +131,7 @@ English, English (UK), العربية, Deutsch, Español, Français, Bahasa Indo
 **Available now on the Chrome Web Store — free.**
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="Add to Chrome — it's free"></a>
+  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="Add to Chrome — it's free"></a>
 </p>
 
 1. Open the [Chrome Web Store page](https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee).

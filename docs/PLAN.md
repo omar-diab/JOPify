@@ -15,7 +15,7 @@ Mark a task done with `[x]` when it is finished.
   Everything up to 27 December is committed and pushed there (commit `b8de7f2`).
   `main` still has the store version 1.0.0; the old local branch `feature/reviews-section` is not needed.
 - `manifest.json` says version `1.1.0`. The store has `1.0.0`. Decide the next version number when it ships.
-- All checks pass: `node tools/check-locales.js` (13 languages) and `tools/test-core.html` (40 tests).
+- All checks pass: `node tools/check-locales.js` (13 languages), `node tools/check-ads.js` and `tools/test-core.html` (41 tests).
 
 ### What was done on 27 December
 
@@ -74,22 +74,33 @@ Mark a task done with `[x]` when it is finished.
 Goal: one logo the app can keep for years. The same character is used later as **Jope**,
 the friendly AI buddy ("Ask Jope") who helps you find work.
 
-- [ ] Look at the 6 ideas in `~/Downloads/JOPify-icons/` (my pick was 2, "Briefcase Bot").
-- [ ] Decide: use one of them, mix two, or get a designer.
+- [x] The old 6 robot ideas were deleted. 8 new "work" ideas are in `~/Downloads/JOPify-logos/compare.html`.
+- [x] Decided (27 December): **#8 "Work ID badge" in Ocean blue**. The whole app now uses Ocean blue too
+      (`--primary` in `shared/base.css`).
 - [ ] Write down the rules so the logo can be drawn again the same way:
-  - [ ] Main colors (now indigo `#6366f1` to violet `#8b5cf6`).
-  - [ ] Shape (rounded square, corner radius 28 of 128).
-  - [ ] Face: eyes, smile, antenna, cheeks.
-  - [ ] It must still read at 16 px (the toolbar size).
+  - [x] Main colors: Ocean blue gradient `#0ea5e9` to `#2563eb`, ink `#1d4ed8`. App buttons: `#2563eb`.
+  - [x] Shape: rounded square, corner radius 28 of 128. A white ID card on a strap, with a person on it.
+  - [x] Face: the person on the badge has two white eyes and a smile (at 16 px: 1-pixel eyes, a 4-pixel smile).
+  - [ ] Jope mascot: the smiling badge person could become Jope later (not decided).
+  - [x] It reads at 16 px: the 16 px icon is drawn pixel by pixel in `tools/make-icons.js`.
   - [ ] Versions: app icon, mascot alone (no background), a waving / happy / thinking face for Ask Jope.
-- [ ] Save the final SVG in the repo (for example `icons/source/jope.svg`).
-- [ ] Make the PNGs: `icons/icon16.png`, `icon48.png`, `icon128.png` (with `tools/make-icons.html`, or from the SVG).
+- [x] Saved the SVG: `icons/source/logo.svg`.
+- [x] Made the PNGs `icons/icon16.png`, `icon48.png`, `icon128.png` from `tools/make-icons.html`.
 - [ ] Update the README images and the store images.
 
 ### Task 2.2: real ads for the free plan
 
-Today the ads come from `shared/ads.json` inside the extension: house ads ("Star on GitHub" and a placeholder).
-There are no paying advertisers yet.
+**Decision (27 December): the first launch ships with NO paid ads**, so the launch is not late.
+Only our own cards show ("From the developer"): **Star on GitHub** and **Write a review** (Chrome Web Store reviews page).
+- A card the user clicked is never shown again (`ads.clicked` in storage).
+- The big center window shows **every 30 seconds** (your choice; `SPOTLIGHT_INTERVAL_MS` in `shared/ads.js`), never on the first visit.
+  Closing it brings it back 30 seconds later; only clicking its button stops that card. Watch the store reviews for complaints.
+- In the popup line, our own cards have no label (so the title fits). Paid ads will always keep "Sponsored".
+- The READMEs (all 12 languages) and PRIVACY.md now say "no ads".
+
+**Coursera (Impact): declined and blocked from reapplying.** The Impact account still exists and can apply to other brands.
+Before applying again anywhere: make a small JOPify website (GitHub Pages) to use as the "property".
+Chrome Web Store rule since June 2025: affiliate programs must be disclosed in the extension, the store listing and before install.
 
 Rules we must follow (Chrome Web Store):
 - Ads only inside our own pages (popup and dashboard). **Never on other websites.**
@@ -164,7 +175,7 @@ Clicking the avatar opens a small menu (contents not decided yet).
 
 - [ ] Rewrite PRIVACY.md: what is stored online, where, how to delete it.
 - [ ] Chrome Web Store: update the privacy and data disclosure (account info, job data).
-- [ ] README (English and Arabic): explain sync and that it is optional.
+- [ ] READMEs (`README.md` and every file in `readmes/`): explain sync and that it is optional.
 
 ### Phase D: the phone app
 

@@ -3,16 +3,21 @@
 All notable changes to this project are listed in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] (planned: 1.1.0)
+## [1.1.0] - 2026-12-27
 
 ### Added
 
-- **Premium** (optional): monthly or yearly plan with Dodo Payments and license keys. Removes the sponsored cards and the "Remove ads" link opens it. All current features stay free.
+- **New logo**: a smiling work ID badge, in Ocean blue. New 16, 48 and 128 px icons (`icons/source/logo.svg` is the source).
+- **"Write a review" card**: asks for a review on the Chrome Web Store, in all 13 languages, next to the "Star on GitHub" card.
+- **READMEs in 12 languages**: `README.md` (English) and the `readmes/` folder (Arabic, German, Spanish, French, Hindi, Indonesian, Japanese, Portuguese, Russian, Turkish, Chinese), with a language bar at the top.
+- **Premium** (built, but turned OFF in this version with `PREMIUM_ENABLED = false`): Free / Pro / Max plans with Dodo Payments and license keys.
 - **Reviews** in the dashboard: public user reviews from omardiab.vercel.app, with the average rating, translations ("See original" to read the real text) and an "Add your opinion" button with the number of reviews. Shows 3 reviews at a time, with ‹ › page buttons when there are more. Only downloads the reviews: no user data is sent. Hidden when offline.
 - **GitHub stars** button next to the reviews, with the project's star count (from GitHub's public API, checked at most every 6 hours).
 
 ### Changed
 
+- **No ads.** There are no sponsored cards. Only our own "Star on GitHub" and "Write a review" cards show, and a card you clicked is never shown again. The big card in the dashboard shows every 30 seconds, never on the first visit.
+- **Ocean blue** is the main color of the whole extension (it was indigo).
 - **New name: JOPify.** The dashboard, popup and tab title say "JOPify". In Chrome and the Web Store it is "JOPify – Job Application Tracker" (the second part in each language). The job count under the name is gone (the "All" filter shows it).
 - **Dashboard layout**: on wide screens (1300px+), the reviews are a side panel next to the jobs (9 of 12 columns for the jobs, 3 for the reviews), on the left in Arabic. The table becomes cards whenever its column is too narrow, so it is never cut off.
 - **Toolbar**: Export CSV and + Add job moved from the top bar to the right of the search field, and the filter chips are on their own line right above the table. The sponsored card is no longer shown in the dashboard.

@@ -1,9 +1,9 @@
 <div dir="rtl">
 
-[English](README.md) | **العربية**
+[English](../README.md) · **العربية** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh-CN.md)
 
 <p align="center">
-  <img src="icons/icon128.png" width="110" height="110" alt="JOPify">
+  <img src="../icons/icon128.png" width="110" height="110" alt="JOPify">
 </p>
 
 <h1 align="center">JOPify</h1>
@@ -18,17 +18,17 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/chrome-web-store/v/jicanlgigidhbdialoaadiedbojoclee?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=4f46e5" alt="الإصدار في سوق Chrome الإلكتروني"></a>
+  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/chrome-web-store/v/jicanlgigidhbdialoaadiedbojoclee?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=2563eb" alt="الإصدار في سوق Chrome الإلكتروني"></a>
   <img src="https://img.shields.io/badge/price-free-16a34a?style=for-the-badge" alt="مجانية">
   <img src="https://img.shields.io/badge/languages-13-0ea5e9?style=for-the-badge" alt="13 لغة">
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="أضِفها إلى Chrome مجانًا"></a>
+  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="أضِفها إلى Chrome مجانًا"></a>
 </p>
 
 <p align="center">
-  <img src="docs/store/4-arabic.png" width="860" alt="لوحة تحكم JOPify">
+  <img src="../docs/store/4-arabic.png" width="860" alt="لوحة تحكم JOPify">
 </p>
 
 ---
@@ -52,7 +52,7 @@
       <p>افتح لوحة التحكم لترى كل طلباتك، وصفّها حسب الحالة، واعرف بالضبط ما خطوتك التالية.</p>
     </td>
     <td width="45%" align="center">
-      <img src="docs/screenshots/popup.png" width="300" alt="احفظ الوظيفة بنقرة واحدة">
+      <img src="../docs/screenshots/popup.png" width="300" alt="احفظ الوظيفة بنقرة واحدة">
     </td>
   </tr>
 </table>
@@ -74,11 +74,11 @@
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/store/2-popup.png" alt="احفظ أي وظيفة بنقرة واحدة"><br><sub><b>احفظ أي وظيفة بنقرة واحدة</b></sub></td>
-    <td width="50%" align="center"><img src="docs/store/3-dark-mode.png" alt="الوضع الداكن"><br><sub><b>جميلة في الوضع الداكن</b></sub></td>
+    <td width="50%" align="center"><img src="../docs/store/2-popup.png" alt="احفظ أي وظيفة بنقرة واحدة"><br><sub><b>احفظ أي وظيفة بنقرة واحدة</b></sub></td>
+    <td width="50%" align="center"><img src="../docs/store/3-dark-mode.png" alt="جميلة في الوضع الداكن"><br><sub><b>جميلة في الوضع الداكن</b></sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/store/1-dashboard.png" width="640" alt="لوحة التحكم"><br><sub><b>تتحدث لغتك — العربية وTürkçe وEnglish وEspañol وDeutsch وFrançais وغيرها</b></sub></td>
+    <td colspan="2" align="center"><img src="../docs/store/1-dashboard.png" width="640" alt="تتحدث لغتك — العربية وTürkçe وEnglish وEspañol وDeutsch وFrançais وغيرها"><br><sub><b>تتحدث لغتك — العربية وTürkçe وEnglish وEspañol وDeutsch وFrançais وغيرها</b></sub></td>
   </tr>
 </table>
 
@@ -94,14 +94,14 @@
 - الإضافة تقرأ الصفحة **فقط عندما تضغط على أيقونتها**.
 - لوحة التحكم تعرض آراء المستخدمين العامة من [omardiab.vercel.app](https://omardiab.vercel.app) وعدد نجوم المشروع على GitHub. هي تنزّلها فقط: **لا يُرسل أي شيء عنك أو عن وظائفك**.
 
-[اقرأ سياسة الخصوصية](PRIVACY.md)
+[اقرأ سياسة الخصوصية](../PRIVACY.md)
 
 ## 💬 أسئلة شائعة
 
 <details>
 <summary><b>هل هي مجانية؟</b></summary>
 
-نعم. JOPify مجاني، ويعرض بطاقة صغيرة واحدة مكتوب عليها «إعلان مموَّل» داخل الإضافة فقط — وليس على المواقع التي تزورها.
+نعم. JOPify مجاني وبدون إعلانات. داخل الإضافة فقط قد تظهر بطاقة صغيرة تطلب منك إضافة نجمة للمشروع على GitHub أو كتابة مراجعة. لا تظهر أبدًا على المواقع التي تزورها، وبعد أن تضغط عليها لا تطلب منك ذلك مرة أخرى.
 </details>
 
 <details>
@@ -133,7 +133,7 @@ English، English (UK)، العربية، Deutsch، Español، Français، Bahas
 **متوفرة الآن في سوق Chrome الإلكتروني — مجانًا.**
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="أضِفها إلى Chrome مجانًا"></a>
+  <a href="https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee"><img src="https://img.shields.io/badge/Add%20to%20Chrome-it's%20free-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="أضِفها إلى Chrome مجانًا"></a>
 </p>
 
 1. افتح [صفحة الإضافة في سوق Chrome](https://chromewebstore.google.com/detail/job-application-tracker/jicanlgigidhbdialoaadiedbojoclee).
@@ -144,9 +144,9 @@ English، English (UK)، العربية، Deutsch، Español، Français، Bahas
 
 <p align="center">
   <a href="https://github.com/omar-diab/Job-Application-Tracker/issues/new/choose">تحتاج مساعدة أو وجدت مشكلة؟</a> ·
-  <a href="PRIVACY.md">الخصوصية</a> ·
-  <a href="CONTRIBUTING.md">للمطوّرين</a> ·
-  <a href="LICENSE">رخصة MIT</a>
+  <a href="../PRIVACY.md">الخصوصية</a> ·
+  <a href="../CONTRIBUTING.md">للمطوّرين</a> ·
+  <a href="../LICENSE">رخصة MIT</a>
 </p>
 
 <p align="center"><sub>صُنع بـ ❤️ بواسطة Omar Diab · © 2026</sub></p>
