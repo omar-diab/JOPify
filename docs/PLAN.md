@@ -11,12 +11,13 @@ Mark a task done with `[x]` when it is finished.
 
 ### The state of the code
 
-- Branch: `feature/reviews-section`. **Nothing from 27 December is committed yet.**
-  About 30 changed files, plus the new file `shared/reviews.js`.
+- **Main working branch: `start-fresh`** (on GitHub). All work goes here from now on.
+  Everything up to 27 December is committed and pushed there (commit `b8de7f2`).
+  `main` still has the store version 1.0.0; the old local branch `feature/reviews-section` is not needed.
 - `manifest.json` says version `1.1.0`. The store has `1.0.0`. Decide the next version number when it ships.
 - All checks pass: `node tools/check-locales.js` (13 languages) and `tools/test-core.html` (40 tests).
 
-### What was done on 27 December (all uncommitted)
+### What was done on 27 December
 
 - **New name: JOPify.** It shows in the header, popup and tab titles. The store name is
   "JOPify – Job Application Tracker", with the second part translated. The job count under the name was removed.
@@ -60,9 +61,9 @@ Mark a task done with `[x]` when it is finished.
 
 ## 1. FIRST TASK: commit today's work
 
-- [ ] Review the changes (`git diff`) and try the extension in Chrome (load unpacked, then reload).
-- [ ] Commit to `feature/reviews-section` (no co-author line, see memory).
-- [ ] Update CHANGELOG.md if anything changed after 27 December.
+- [x] Commit everything to the new branch `start-fresh` and push it (27 December, `b8de7f2`).
+- [ ] Try the extension in Chrome from `start-fresh` (load unpacked, then reload) and check it all works.
+- [ ] Decide later how `start-fresh` goes back into `main` (a pull request, or making it the default branch on GitHub).
 
 ---
 
