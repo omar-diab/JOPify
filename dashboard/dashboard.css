@@ -350,11 +350,14 @@
   white-space: nowrap;
 }
 
-/* Text from the user: Arabic goes right-to-left, English left-to-right. */
+/* Text from the user: Arabic goes right-to-left, English left-to-right.
+   break-word (not anywhere): columns stay wide enough for whole words,
+   so "Amsterdam" or "القاهرة" are never cut in the middle. Only a word longer
+   than the cell (like a long link) breaks. */
 .cell-text {
   display: block;
   unicode-bidi: plaintext;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .cell-empty {
